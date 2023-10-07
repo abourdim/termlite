@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="andalus"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TermLite v1.0</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" id="metaThemeColor" content="#4ade80">
+<!-- xterm terminal library -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm/css/xterm.css">
+<script src="https://cdn.jsdelivr.net/npm/xterm/lib/xterm.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Righteous&family=Tajawal:wght@400;500;700&family=Bangers&family=Orbitron:wght@500;700&display=swap');
+
+/* ── 1. Mosque Gold ── */
+[data-theme="mosque-gold"]{
+  --bg:#08091a;--panel:#0b0d24;--accent:#d4a03c;--accent2:#0ea5e9;
+  --glow:rgba(212,160,60,.15);--glow2:rgba(14,165,233,.1);
+  --text:#e4ddd0;--text-muted:#8a7e6e;--border:rgba(212,160,60,.18);
+  --band1:#d4a03c;--band2:#c08c2e;--band3:#f0c96e;
+  --font-h:'Righteous','Tajawal',sans-serif;--font-b:'Tajawal',system-ui,sans-serif;
+  --card-ornament:"✦";--summary-marker:"◆";--bism-color:#d4a03c;--glow-rgb:212,160,60;
+  --fg:#e4ddd0;--g:#d4a03c;--card:#0b0d24;--bdr:rgba(212,160,60,.18);--dim:#8a7e6e;--err:#dc2626;--warn:#eab308;--blue:#0ea5e9;
+}
+/* ── 2. Zellige Blue ── */
+[data-theme="zellige"]{
+  --bg:#041c2c;--panel:#06253a;--accent:#38bdf8;--accent2:#f0abfc;
+  --glow:rgba(56,189,248,.12);--glow2:rgba(240,171,252,.08);
+  --text:#d6eaf8;--text-muted:#6b9cc0;--border:rgba(56,189,248,.18);
+  --band1:#38bdf8;--band2:#0284c7;--band3:#7dd3fc;
+  --font-h:'Righteous','Tajawal',sans-serif;--font-b:'Tajawal',system-ui,sans-serif;
+  --card-ornament:"✧";--summary-marker:"◇";--bism-color:#7dd3fc;--glow-rgb:56,189,248;
+  --fg:#d6eaf8;--g:#38bdf8;--card:#06253a;--bdr:rgba(56,189,248,.18);--dim:#6b9cc0;--err:#f87171;--warn:#fbbf24;--blue:#38bdf8;
+}
+/* ── 3. Andalus Green ── */
+[data-theme="andalus"]{
+  --bg:#0a1a0a;--panel:#0d200e;--accent:#4ade80;--accent2:#fbbf24;
+  --glow:rgba(74,222,128,.12);--glow2:rgba(251,191,36,.08);
+  --text:#d5eed5;--text-muted:#6b9e6b;--border:rgba(74,222,128,.18);
+  --band1:#4ade80;--band2:#16a34a;--band3:#fbbf24;
+  --font-h:'Righteous','Tajawal',sans-serif;--font-b:'Tajawal',system-ui,sans-serif;
+  --card-ornament:"❋";--summary-marker:"✿";--bism-color:#86efac;--glow-rgb:74,222,128;
+  --fg:#d5eed5;--g:#4ade80;--card:#0d200e;--bdr:rgba(74,222,128,.18);--dim:#6b9e6b;--err:#dc2626;--warn:#eab308;--blue:#3b82f6;
+}
+/* ── 4. Alhambra (light) ── */
+[data-theme="alhambra"]{
+  --bg:#faf6ef;--panel:#fff8f0;--accent:#b8860b;--accent2:#c0392b;
+  --glow:rgba(184,134,11,.1);--glow2:rgba(192,57,43,.06);
+  --text:#2c1810;--text-muted:#8b7355;--border:rgba(184,134,11,.2);
+  --band1:#b8860b;--band2:#996515;--band3:#c0392b;
+  --font-h:'Righteous','Tajawal',sans-serif;--font-b:'Tajawal',system-ui,sans-serif;
+  --card-ornament:"❁";--summary-marker:"◆";--bism-color:#b8860b;--glow-rgb:184,134,11;
+  --fg:#2c1810;--g:#b8860b;--card:#fff8f0;--bdr:rgba(184,134,11,.2);--dim:#8b7355;--err:#c0392b;--warn:#d4a017;--blue:#2980b9;
+}
+/* ── 5. Medina (light) ── */
+[data-theme="medina"]{
+  --bg:#f0f5fa;--panel:#f8fbff;--accent:#1a6fa0;--accent2:#e67e22;
+  --glow:rgba(26,111,160,.1);--glow2:rgba(230,126,34,.06);
+  --text:#1a2a3a;--text-muted:#5a7a8a;--border:rgba(26,111,160,.18);
+  --band1:#1a6fa0;--band2:#145a82;--band3:#e67e22;
+  --font-h:'Righteous','Tajawal',sans-serif;--font-b:'Tajawal',system-ui,sans-serif;
+  --card-ornament:"✦";--summary-marker:"◇";--bism-color:#1a6fa0;--glow-rgb:26,111,160;
+  --fg:#1a2a3a;--g:#1a6fa0;--card:#f8fbff;--bdr:rgba(26,111,160,.18);--dim:#5a7a8a;--err:#c0392b;--warn:#d4a017;--blue:#1a6fa0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text,var(--fg));font-family:var(--font-b,'Tajawal',system-ui,sans-serif);font-size:13px;transition:background .4s ease,color .4s ease}
+a{color:var(--accent,var(--g))}
+/* Header Wrapper */
+.hdr-wrap{border-bottom:1px solid var(--border,var(--bdr))}
+/* Bismillah */
+.bismillah{display:flex;justify-content:center;align-items:center;gap:6px;padding:4px 0 0;font-family:'Amiri',serif;font-size:13px;font-weight:700;color:var(--bism-color,var(--accent,var(--g)));opacity:.45;pointer-events:none;text-shadow:0 0 16px currentColor}
+.bism-ornament{font-size:7px;opacity:.5;animation:twinkle 3s ease-in-out infinite}
+.bism-ornament:last-child{animation-delay:1.5s}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+/* Main Header Row */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;gap:14px}
+/* Title Block */
+.title-block{display:flex;align-items:center;gap:14px}
+.logo-wrap{width:68px;height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);border:2px solid var(--accent,var(--g));border-radius:14px;padding:8px;box-shadow:0 0 18px rgba(var(--glow-rgb,74,222,128),.25),inset 0 0 12px rgba(0,0,0,.3);transition:all .3s ease;position:relative;overflow:hidden}
+.logo-wrap::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%);pointer-events:none}
+.logo-wrap:hover{box-shadow:0 0 28px rgba(var(--glow-rgb,74,222,128),.4),inset 0 0 12px rgba(0,0,0,.3);transform:translateY(-1px)}
+.logo-wrap svg{width:100%;height:100%;filter:drop-shadow(0 0 4px rgba(var(--glow-rgb,74,222,128),.4))}
+.title-block h1{font-family:var(--font-h,'Righteous',sans-serif);font-size:1.3rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;background:linear-gradient(135deg,var(--accent,var(--g)),var(--accent2,var(--accent,var(--g))),var(--accent,var(--g)));background-size:200% 200%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:gradShift 5s ease infinite}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.version-tag{opacity:.3;font-size:.7em;margin-left:6px}
+.subtitle{font-size:.78rem;color:var(--text-muted,var(--dim));margin-top:2px;letter-spacing:.04em;animation:subtitlePulse 4s ease infinite}
+@keyframes subtitlePulse{0%,100%{opacity:.7}50%{opacity:1}}
+/* Header Right */
+.hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hdr-dropdowns{display:flex;gap:5px;align-items:center}
+/* Mini Select */
+.mini-select{padding:2px 14px 2px 4px;border-radius:6px;font-size:.65rem;font-weight:600;font-family:var(--font-b,'Tajawal',system-ui,sans-serif);background:rgba(0,0,0,.4);color:var(--text-muted,var(--dim));border:1px solid var(--border,var(--bdr));cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23888'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;transition:all .2s}
+.mini-select:hover{border-color:var(--accent,var(--g))}
+.mini-select:focus{border-color:var(--accent,var(--g));box-shadow:0 0 8px var(--glow,rgba(255,255,255,.1))}
+.mini-select option{background:var(--panel,var(--card));color:var(--text,var(--fg))}
+/* Header Button */
+.hdr-btn{background:rgba(0,0,0,.4);color:var(--text-muted,var(--dim));border:1px solid var(--border,var(--bdr));padding:2px 6px;font:inherit;font-size:.65rem;font-weight:600;cursor:pointer;border-radius:6px;transition:all .2s}
+.hdr-btn:hover{color:var(--text,var(--fg));border-color:var(--accent,var(--g))}
+/* Status Pill */
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;border:1px solid rgba(255,255,255,.12);color:var(--text,var(--fg));background:rgba(0,0,0,.5)}
+.status-dot{width:7px;height:7px;border-radius:999px;background:#f87171;box-shadow:0 0 6px rgba(248,113,113,.6)}
+.status-pill.connected{border-color:rgba(34,197,94,.6)}
+.status-pill.connected .status-dot{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.6)}
+/* Quick Connect Omnibar */
+.hdr-omni{padding:0 16px 6px}
+.hdr-omni input{width:100%;padding:6px 12px;border-radius:999px;border:1px solid var(--border,var(--bdr));background:rgba(0,0,0,.4);color:var(--text,var(--fg));font-size:.8rem;font-family:var(--font-b,'Tajawal',system-ui,sans-serif);outline:none;transition:border-color .2s}
+.hdr-omni input:focus{border-color:var(--accent,var(--g));box-shadow:0 0 8px var(--glow,rgba(255,255,255,.1))}
+/* Decorative Band */
+.deco-band{height:2px;background:linear-gradient(90deg,transparent,var(--accent,var(--g)),var(--accent2,var(--accent,var(--g))),var(--accent,var(--g)),transparent);opacity:.5}
+/* App Body Layout */
+.app-body{display:flex;min-height:calc(100vh - 160px)}
+/* Sidebar */
+.sidebar{width:220px;flex-shrink:0;background:var(--panel,var(--card));border-right:1px solid var(--border,var(--bdr));display:flex;flex-direction:column;transition:width .25s ease;overflow:hidden;position:relative;z-index:50}
+.sidebar.collapsed{width:50px}
+.sidebar-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:8px 0}
+.nav-group{}
+.nav-group-header{display:flex;align-items:center;gap:6px;padding:6px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted,var(--dim));cursor:pointer;user-select:none;transition:color .2s}
+.nav-group-header:hover{color:var(--text,var(--fg))}
+.nav-group-header .arrow{font-size:8px;transition:transform .2s;display:inline-block}
+.nav-group.closed .arrow{transform:rotate(-90deg)}
+.nav-group.closed .nav-group-items{display:none}
+.sidebar.collapsed .nav-group-header span:not(.arrow){display:none}
+.sidebar.collapsed .nav-group-header .arrow{display:none}
+.sidebar.collapsed .nav-group-header{justify-content:center;padding:4px 0;min-height:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 20px;font-size:12px;color:var(--text-muted,var(--dim));cursor:pointer;border-left:3px solid transparent;transition:all .15s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-item:hover{color:var(--text,var(--fg));background:rgba(var(--glow-rgb,74,222,128),.06)}
+.nav-item.act{color:var(--accent,var(--g));border-left-color:var(--accent,var(--g));background:color-mix(in srgb,var(--accent,var(--g)) 8%,transparent)}
+.nav-item .nav-icon{font-size:15px;flex-shrink:0;width:22px;text-align:center}
+.nav-item .nav-label{transition:opacity .2s}
+.sidebar.collapsed .nav-item{padding:7px 0;justify-content:center;border-left-width:0}
+.sidebar.collapsed .nav-item.act{background:color-mix(in srgb,var(--accent,var(--g)) 12%,transparent)}
+.sidebar.collapsed .nav-label{display:none}
+.sidebar.collapsed .nav-item{position:relative}
+.sidebar.collapsed .nav-item::after{content:attr(data-tooltip);position:absolute;left:100%;top:50%;transform:translateY(-50%);background:var(--panel,var(--card));color:var(--text,var(--fg));border:1px solid var(--border,var(--bdr));padding:4px 10px;border-radius:6px;font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:100;margin-left:6px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.sidebar.collapsed .nav-item:hover::after{opacity:1}
+.nav-more-divider{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent,var(--g));cursor:pointer;user-select:none;border-top:1px solid var(--border,var(--bdr));margin-top:4px}
+.nav-more-divider:hover{color:var(--text,var(--fg))}
+.nav-more-arrow{font-size:8px;transition:transform .2s;display:inline-block}
+#moreSection.hidden{display:none}
+#moreSection.hidden~.nav-more-divider .nav-more-arrow,
+.nav-more-divider.closed .nav-more-arrow{transform:rotate(-90deg)}
+.sidebar.collapsed .nav-more-divider{display:none}
+.sidebar-footer{border-top:1px solid var(--border,var(--bdr));padding:8px;display:flex;justify-content:center}
+.sidebar-toggle{background:transparent;border:1px solid var(--border,var(--bdr));color:var(--text-muted,var(--dim));padding:4px 8px;border-radius:6px;cursor:pointer;font-size:14px;transition:all .2s;width:100%}
+.sidebar-toggle:hover{color:var(--text,var(--fg));border-color:var(--accent,var(--g))}
+.hamburger{display:none;background:none;border:none;color:var(--text,var(--fg));font-size:22px;cursor:pointer;padding:4px 8px;margin-right:8px;flex-shrink:0}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:49}
+.sidebar-overlay.vis{display:block}
+.main{padding:12px;max-width:1400px;flex:1;min-width:0}
+.panel{display:none}.panel.vis{display:block}
+input,select,textarea{background:rgba(0,0,0,.4);color:var(--text,var(--fg));border:1px solid var(--border,var(--bdr));padding:6px 10px;font-family:var(--font-b,system-ui,sans-serif);font-size:12px;border-radius:8px;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent,var(--g));box-shadow:0 0 8px var(--glow,rgba(255,255,255,.05))}
+button.btn{background:linear-gradient(135deg,var(--accent,var(--g)),var(--band2,var(--accent,var(--g))));color:var(--bg);border:none;padding:6px 14px;font:inherit;font-size:12px;font-weight:700;border-radius:999px;cursor:pointer;box-shadow:0 4px 14px var(--glow,rgba(0,0,0,.2));transition:all .2s}
+button.btn:hover{box-shadow:0 0 16px var(--glow,rgba(0,0,0,.3));transform:translateY(-1px)}
+button.btn-s{background:rgba(0,0,0,.4);color:var(--text,var(--fg));border:1px solid var(--border,var(--bdr));padding:4px 9px;font-size:11px;border-radius:999px;transition:all .2s}
+button.btn-s:hover{border-color:var(--accent,var(--g));box-shadow:0 0 10px var(--glow,rgba(255,255,255,.05))}
+button.btn-d{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;border-color:rgba(239,68,68,.5)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.crd{background:var(--panel,var(--card));border:1px solid var(--border,var(--bdr));border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;transition:background .4s,border-color .4s}
+.crd::before{content:var(--card-ornament,"");position:absolute;top:6px;right:10px;font-size:10px;color:var(--accent,var(--g));opacity:.18;pointer-events:none}
+.crd:hover{border-color:var(--accent,var(--g));box-shadow:0 0 12px var(--glow,rgba(255,255,255,.05))}
+.crd h3{font-size:12px;color:var(--g);margin-bottom:6px}
+.crd .stat{font-size:22px;color:var(--fg);font-weight:700}
+.crd .label{font-size:10px;color:var(--dim)}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:var(--dim);padding:4px 8px;border-bottom:1px solid var(--bdr);font-weight:400;font-size:10px;text-transform:uppercase}
+td{padding:4px 8px;border-bottom:1px solid #1a1a1a}
+tr:hover td{background:#ffffff06}
+.badge{display:inline-block;padding:1px 5px;border-radius:2px;font-size:10px;font-weight:600}
+.badge-g{background:color-mix(in srgb,var(--accent,var(--g)) 15%,transparent);color:var(--accent,var(--g))}.badge-r{background:#dc262622;color:var(--err)}.badge-y{background:#eab30822;color:var(--warn)}.badge-b{background:color-mix(in srgb,var(--accent2,var(--blue)) 15%,transparent);color:var(--accent2,var(--blue))}
+.empty{color:var(--dim);padding:40px;text-align:center;font-size:12px}
+.toast{position:fixed;bottom:16px;right:16px;background:linear-gradient(135deg,var(--accent,var(--g)),var(--band2,var(--accent,var(--g))));color:var(--bg);padding:10px 18px;border-radius:50px;font-size:12px;font-weight:700;box-shadow:0 4px 16px var(--glow,rgba(0,0,0,.3));z-index:9999;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1;animation:slideIn .3s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.term-tab{display:inline-block;padding:3px 8px;cursor:pointer;font-size:11px;border:1px solid var(--bdr);border-bottom:none;border-radius:3px 3px 0 0;color:var(--dim);background:transparent;margin-right:2px}
+.term-tab.act{color:var(--g);background:var(--card)}
+.reconn-bar,.reconBar{display:none;background:var(--warn);color:#000;padding:6px 12px;font-size:12px;font-weight:600;text-align:center;cursor:pointer}
+.reconn-bar.vis,.reconBar.vis{display:block}
+.palette,.palette-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000a;z-index:9990}
+.palette.vis,.palette-overlay.vis{display:flex;justify-content:center;padding-top:15vh}
+.palette-box{background:var(--panel,var(--card));border:1px solid var(--border,var(--bdr));border-radius:14px;width:480px;max-height:400px;overflow:hidden;display:flex;flex-direction:column}
+.palette-box input{border:none;border-bottom:1px solid var(--border,var(--bdr));padding:10px 14px;font-size:14px;border-radius:14px 14px 0 0;background:var(--panel,var(--card))}
+.palette-list{overflow-y:auto;flex:1}
+.palette-item{padding:6px 14px;cursor:pointer;display:flex;justify-content:space-between;font-size:12px}
+.palette-item:hover,.palette-item.sel{background:color-mix(in srgb,var(--accent,var(--g)) 8%,transparent);color:var(--accent,var(--g))}
+.palette-item .key{color:var(--dim);font-size:10px}
+.copilot-float{position:fixed;bottom:16px;left:236px;background:var(--card);border:1px solid var(--g);border-radius:6px;padding:10px;width:360px;display:none;z-index:100;max-height:300px;overflow-y:auto;font-size:12px}
+.copilot-float.vis{display:block}
+.copilot-float .q{color:var(--dim);margin-bottom:4px}
+.copilot-float .a{color:var(--fg);white-space:pre-wrap}
+.status-bar{font-size:10px;color:var(--dim);padding:4px 12px;border-top:1px solid var(--bdr)}
+.frame-viewer{border:1px solid var(--border,var(--bdr));border-radius:8px;overflow:hidden;margin:8px 0}
+.frame-list-wrap{max-height:220px;overflow-y:auto}
+.frame-table{width:100%;font-size:11px}
+.frame-table th{position:sticky;top:0;background:var(--panel,var(--card));z-index:1}
+.frame-table tr{cursor:pointer}
+.frame-table tr:hover td{background:rgba(var(--glow-rgb,74,222,128),.08)}
+.frame-table tr.selected td{background:color-mix(in srgb,var(--accent,var(--g)) 15%,transparent)}
+.frame-table .dir-in{color:var(--accent2,var(--blue))}
+.frame-table .dir-out{color:var(--accent,var(--g))}
+.frame-table .type-discover{color:#38bdf8}.frame-table .type-offer{color:#4ade80}
+.frame-table .type-request{color:#fbbf24}.frame-table .type-ack{color:#4ade80}
+.frame-table .type-nak{color:var(--err,#dc2626)}.frame-table .type-release{color:var(--text-muted,var(--dim))}
+.frame-detail{border-top:1px solid var(--border,var(--bdr));display:flex;max-height:320px}
+.frame-tree{flex:1;overflow-y:auto;padding:8px 12px;font-size:11px;line-height:1.7;border-right:1px solid var(--border,var(--bdr))}
+.frame-tree details{margin-left:12px}
+.frame-tree summary{cursor:pointer;color:var(--accent,var(--g));font-weight:600;list-style:none}
+.frame-tree summary::-webkit-details-marker{display:none}
+.frame-tree summary::before{content:"▶ ";font-size:9px;display:inline-block;transition:transform .15s;margin-right:4px}
+.frame-tree details[open]>summary::before{transform:rotate(90deg)}
+.frame-tree .field{color:var(--text,var(--fg));margin-left:16px;white-space:nowrap}
+.frame-tree .field .fname{color:var(--text-muted,var(--dim))}
+.frame-tree .field .fval{color:var(--accent2,var(--blue))}
+.frame-hex{flex:1;overflow-y:auto;padding:8px 10px;font-family:'SF Mono',Monaco,monospace;font-size:10px;line-height:1.6;color:var(--text-muted,var(--dim));white-space:pre;background:rgba(0,0,0,.2)}
+table,td,th,code,pre,.term-tab{font-family:'SF Mono',Monaco,'Cascadia Code',monospace}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border,var(--bdr));border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent,var(--g))}
+@media(max-width:768px){.hdr{flex-wrap:wrap;gap:6px}.logo-wrap{width:52px;height:52px;padding:6px;border-radius:10px}.title-block h1{font-size:1rem}.hamburger{display:block}.sidebar{position:fixed;top:0;left:0;bottom:0;z-index:60;transform:translateX(-100%);transition:transform .25s ease;width:260px}.sidebar.mobile-open{transform:translateX(0)}.sidebar.collapsed{width:260px}.sidebar.collapsed .nav-label{display:inline}.sidebar.collapsed .nav-item{padding:7px 14px 7px 20px;justify-content:flex-start;border-left-width:3px}.sidebar.collapsed .nav-group-header span:not(.arrow){display:inline}.sidebar.collapsed .nav-group-header .arrow{display:inline-block}.sidebar.collapsed .nav-group-header{justify-content:flex-start;padding:6px 14px}.grid{grid-template-columns:1fr}.main{padding:8px}}
+@media(max-width:480px){.hdr-r{flex-direction:row}.status-pill{display:none}.row{flex-direction:column}}
+</style></head><body>
+<div class="reconn-bar reconBar" id="reconn" onclick="CMD.reconnect()" title="Held">Session held — Click to reconnect</div>
+<div class="hdr-wrap">
+  <div class="bismillah" aria-hidden="true"><span class="bism-ornament">&#x2726;</span> &#x0628;&#x0650;&#x0633;&#x0652;&#x0645;&#x0650; &#x0671;&#x0644;&#x0644;&#x0651;&#x064E;&#x0670;&#x0647;&#x0650; &#x0671;&#x0644;&#x0631;&#x0651;&#x064E;&#x062D;&#x0652;&#x0645;&#x064E;&#x0670;&#x0646;&#x0650; &#x0671;&#x0644;&#x0631;&#x0651;&#x064E;&#x062D;&#x0650;&#x064A;&#x0645;&#x0650; <span class="bism-ornament">&#x2726;</span></div>
+  <div class="hdr">
+    <div class="title-block">
+      <button class="hamburger" id="hamburger" onclick="toggleMobileSidebar()" aria-label="Toggle navigation">&#9776;</button>
+      <div class="logo-wrap" id="logoWrap"></div>
+      <div><h1 onclick="showPanel('dash')">TermLite <span class="version-tag">v1.0</span></h1>
+      <div class="subtitle">terminal . scan . protect . automate</div></div>
+    </div>
+    <div class="hdr-r">
+      <div class="hdr-dropdowns">
+        <select id="themeSelect" class="mini-select" aria-label="Theme" onchange="setTheme(this.value)">
+          <option value="mosque-gold">Mosque</option><option value="zellige">Zellige</option>
+          <option value="andalus" selected>Andalus</option><option value="alhambra">Alhambra</option>
+          <option value="medina">Medina</option>
+        </select>
+        <button class="hdr-btn" onclick="palOpen()" title="Command Palette (Ctrl+Shift+P)">P</button>
+      </div>
+      <div class="status-pill" id="statusPill"><span class="status-dot" id="statusDot"></span><span id="statusText">Disconnected</span></div>
+    </div>
+  </div>
+  <div class="hdr-omni"><input id="quick-connect" placeholder="ssh user@host:port" onkeydown="if(event.key==='Enter')quickConnect(this.value)"></div>
+  <div class="deco-band" aria-hidden="true"></div>
+</div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMobileSidebar()"></div>
+<div class="app-body">
+  <aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+      <div class="nav-group" data-group="core">
+        <div class="nav-group-header" onclick="toggleGroup(this)"><span class="arrow">&#9660;</span> <span>Core</span></div>
+        <div class="nav-group-items">
+          <div class="nav-item act" data-p="dash" data-tooltip="Dashboard" onclick="showPanel('dash')"><span class="nav-icon">&#128202;</span><span class="nav-label">Dashboard</span></div>
+          <div class="nav-item" data-p="sessions" data-tooltip="Terminal" onclick="showPanel('sessions')"><span class="nav-icon">&#128187;</span><span class="nav-label">Terminal</span></div>
+          <div class="nav-item" data-p="sftp" data-tooltip="Files" onclick="showPanel('sftp')"><span class="nav-icon">&#128193;</span><span class="nav-label">Files</span></div>
+          <div class="nav-item" data-p="scans" data-tooltip="Scanner" onclick="showPanel('scans')"><span class="nav-icon">&#128269;</span><span class="nav-label">Scanner</span></div>
+        </div>
+      </div>
+      <div class="nav-more-divider" id="moreToggle" onclick="toggleMore()"><span class="nav-more-label">More</span><span class="nav-more-arrow">&#9660;</span></div>
+      <div id="moreSection">
+      <div class="nav-group" data-group="network">
+        <div class="nav-group-header" onclick="toggleGroup(this)"><span class="arrow">&#9660;</span> <span>Network</span></div>
+        <div class="nav-group-items">
+          <div class="nav-item" data-p="vnc" data-tooltip="VNC" onclick="showPanel('vnc')"><span class="nav-icon">&#128421;</span><span class="nav-label">VNC</span></div>
+          <div class="nav-item" data-p="topo" data-tooltip="Topology" onclick="showPanel('topo')"><span class="nav-icon">&#127760;</span><span class="nav-label">Topology</span></div>
+          <div class="nav-item" data-p="pulse" data-tooltip="Pulse" onclick="showPanel('pulse')"><span class="nav-icon">&#128147;</span><span class="nav-label">Pulse</span></div>
+          <div class="nav-item" data-p="dhcp" data-tooltip="DHCP" onclick="showPanel('dhcp')"><span class="nav-icon">&#128225;</span><span class="nav-label">DHCP</span></div>
+        </div>
+      </div>
+      <div class="nav-group" data-group="security">
+        <div class="nav-group-header" onclick="toggleGroup(this)"><span class="arrow">&#9660;</span> <span>Security</span></div>
+        <div class="nav-group-items">
+          <div class="nav-item" data-p="vault" data-tooltip="Vault" onclick="showPanel('vault')"><span class="nav-icon">&#128272;</span><span class="nav-label">Vault</span></div>
+          <div class="nav-item" data-p="honeypot" data-tooltip="Honeypot" onclick="showPanel('honeypot')"><span class="nav-icon">&#127855;</span><span class="nav-label">Honeypot</span></div>
+          <div class="nav-item" data-p="timeline" data-tooltip="Timeline" onclick="showPanel('timeline')"><span class="nav-icon">&#9201;</span><span class="nav-label">Timeline</span></div>
+          <div class="nav-item" data-p="recordings" data-tooltip="Recordings" onclick="showPanel('recordings')"><span class="nav-icon">&#128249;</span><span class="nav-label">Recordings</span></div>
+        </div>
+      </div>
+      <div class="nav-group" data-group="tools">
+        <div class="nav-group-header" onclick="toggleGroup(this)"><span class="arrow">&#9660;</span> <span>Tools</span></div>
+        <div class="nav-group-items">
+          <div class="nav-item" data-p="workflows" data-tooltip="Workflows" onclick="showPanel('workflows')"><span class="nav-icon">&#9889;</span><span class="nav-label">Workflows</span></div>
+          <div class="nav-item" data-p="annotations" data-tooltip="Notes" onclick="showPanel('annotations')"><span class="nav-icon">&#128221;</span><span class="nav-label">Notes</span></div>
+          <div class="nav-item" data-p="copilot" data-tooltip="Copilot" onclick="showPanel('copilot')"><span class="nav-icon">&#129302;</span><span class="nav-label">Copilot</span></div>
+          <div class="nav-item" data-p="faq" data-tooltip="FAQ" onclick="showPanel('faq')"><span class="nav-icon">&#10067;</span><span class="nav-label">FAQ</span></div>
+        </div>
+      </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Collapse sidebar">&#171;</button>
+    </div>
+  </aside>
+  <div class="main">
+
+<div class="panel vis" id="p-dash"><div class="grid" id="dash-cards"></div>
+<div style="margin-top:12px"><h3 style="color:var(--g);font-size:12px;margin-bottom:6px">Recent Activity</h3>
+<table><thead><tr><th>Time</th><th>Sev</th><th>Event</th><th>Host</th><th>Detail</th></tr></thead><tbody id="dash-tl"></tbody></table></div></div>
+
+<div class="panel" id="p-sessions">
+<div id="term-tabs" class="row" style="margin-bottom:2px"><div class="term-tab act" data-idx="0">Terminal 1</div>
+<button class="btn-s" onclick="newTermTab()" style="font-size:10px;padding:2px 6px">+</button></div>
+<div class="row">
+<input id="s-host" placeholder="host" style="width:140px"><input id="s-port" value="22" style="width:50px">
+<input id="s-user" placeholder="username" style="width:120px"><input id="s-pass" type="password" placeholder="password" style="width:120px">
+<textarea id="keydata" placeholder="SSH key (paste PEM)" rows="1" style="width:160px;min-height:24px;resize:vertical"></textarea>
+<button class="btn" onclick="sshConnect()">Connect</button>
+<label style="font-size:10px;color:var(--dim)"><input type="checkbox" id="s-record"> Record</label>
+</div><div id="term-area" style="background:#000;border-radius:4px;min-height:300px"></div>
+<div class="row" style="margin-top:6px"><span id="sess-info" class="label"></span>
+<nav id="breadcrumb" class="label"></nav><span style="flex:1"></span>
+<button class="btn btn-s" onclick="CMD.share()" style="font-size:10px">Share Terminal</button>
+<button class="btn btn-s" onclick="askCopilot()" style="font-size:10px">#? Copilot</button></div>
+<div id="shareList" style="display:none"><h3 class="label">Shared Sessions</h3>
+<table><thead><tr><th>ID</th><th>Host</th><th>shareId</th><th></th></tr></thead><tbody id="share-body"></tbody></table></div>
+</div>
+
+<div class="panel" id="p-sftp"><div class="row">
+<input id="sftp-host" placeholder="host" style="width:140px"><input id="sftp-user" placeholder="user" style="width:100px">
+<input id="sftp-pass" type="password" placeholder="password" style="width:100px"><input id="sftp-path" value="/" style="width:160px">
+<button class="btn" onclick="sftpBrowse()">Browse</button>
+<button class="btn btn-s" onclick="sftpUp()">&#8593; Up</button>
+<label style="font-size:10px;color:var(--dim)"><input type="checkbox" id="sftp-encrypt"> Encrypt</label></div>
+<div class="row" style="margin:4px 0"><input type="file" id="sftp-upload-file" style="font-size:11px"><button class="btn btn-s" onclick="sftpUpload()">Upload</button></div>
+<table><thead><tr><th>Name</th><th>Size</th><th>Modified</th><th></th></tr></thead><tbody id="sftp-list"></tbody></table></div>
+
+<div class="panel" id="p-scans"><div class="row">
+<input id="sc-host" placeholder="target host" style="width:200px">
+<select id="sc-profile"><option value="top20">Top 20</option><option value="top100">Top 100</option><option value="1-1024">1-1024</option><option value="all">All 65535</option></select>
+<button class="btn" onclick="runScan()">Scan</button>
+<button class="btn btn-s" onclick="showHistory()">History</button>
+<button class="btn btn-s" onclick="openReport()">Report</button></div>
+<div id="scan-status" class="label">Ready</div>
+<div id="scan-results"></div>
+<h3 class="label" style="margin:12px 0 6px">Scan History</h3>
+<table><thead><tr><th>Host</th><th>Ports</th><th>OS</th><th>Time</th><th></th></tr></thead><tbody id="scan-history"></tbody></table></div>
+
+<div class="panel" id="p-vnc"><div class="row">
+<input id="vnc-host" placeholder="VNC host" style="width:160px"><input id="vnc-port" value="5900" style="width:60px">
+<input id="vnc-pass" type="password" placeholder="password" style="width:120px">
+<button class="btn" onclick="vncConnect()">Connect VNC</button></div>
+<div id="vnc-display" style="background:#000;border-radius:4px;min-height:300px;text-align:center;color:var(--dim);padding:40px">
+<span id="vnc-status">Ready</span></div></div>
+
+<div class="panel" id="p-topo"><div class="row"><button class="btn" onclick="loadTopo()">Refresh Map</button><span class="label" style="margin-left:8px">Click nodes to scan. Built from scan history.</span></div>
+<div id="topo-svg" style="margin-top:8px;border:1px solid var(--bdr);border-radius:4px;min-height:400px"></div></div>
+
+<div class="panel" id="p-timeline"><div class="row">
+<select id="tl-filter"><option value="">All</option><option value="critical">Critical</option><option value="warning">Warning</option><option value="info">Info</option></select>
+<input id="tl-search" placeholder="search..." style="width:200px"><button class="btn btn-s" onclick="loadTimeline()">Refresh</button></div>
+<table><thead><tr><th>Time</th><th>Sev</th><th>Event</th><th>Host</th><th>Detail</th><th></th></tr></thead><tbody id="tl-body"></tbody></table></div>
+
+<div class="panel" id="p-pulse"><div class="row">
+<button class="btn btn-s" onclick="loadPulseMetrics()">Refresh</button>
+<button class="btn btn-s" onclick="showProbes()">Probes</button>
+<button class="btn btn-s" onclick="addProbe()">Add Probe</button></div>
+<div class="grid" id="pulse-cards"></div>
+<h3 class="label" style="margin:12px 0 6px">Active Probes</h3>
+<table><thead><tr><th>Host</th><th>Type</th><th>Interval</th><th>Status</th><th></th></tr></thead><tbody id="probe-list"></tbody></table></div>
+
+<div class="panel" id="p-vault"><div class="row">
+<input id="v-label" placeholder="label" style="width:120px"><input id="v-host" placeholder="host" style="width:120px">
+<input id="v-user" placeholder="user" style="width:100px"><input id="v-pass" type="password" placeholder="pass" style="width:100px">
+<button class="btn" onclick="vaultAdd()">Save</button><button class="btn btn-s" onclick="rotateFromVault()">Rotate</button></div>
+<table><thead><tr><th>Label</th><th>Host</th><th>User</th><th></th></tr></thead><tbody id="vault-list"></tbody></table></div>
+
+<div class="panel" id="p-honeypot"><div class="row">
+<button class="btn" id="hpToggle" onclick="toggleHoneypot()">Start Honeypot</button>
+<span id="hp-status" class="badge badge-r">Stopped</span><span style="flex:1"></span><span class="label">Port 2222</span></div>
+<div class="grid" id="hp-stats" style="margin-top:8px"></div>
+<h3 class="label" style="margin:8px 0 6px">Captures</h3>
+<table style="margin-top:4px"><thead><tr><th>Time</th><th>IP</th><th>User</th><th>Pass</th></tr></thead><tbody id="hpCaptures"></tbody></table></div>
+
+<div class="panel" id="p-dhcp"><div class="row">
+<button class="btn" id="dhcp-toggle" onclick="toggleDHCP()">Start DHCP</button>
+<span id="dhcp-status" class="badge badge-r">Stopped</span></div>
+<div class="crd" style="margin:8px 0"><h3>Configuration</h3>
+<div class="row">
+<label class="label">Pool Start<br><input id="dh-start" value="192.168.100.100" style="width:140px"></label>
+<label class="label">Pool End<br><input id="dh-end" value="192.168.100.200" style="width:140px"></label>
+<label class="label">Subnet<br><input id="dh-mask" value="255.255.255.0" style="width:130px"></label>
+<label class="label">Gateway<br><input id="dh-gw" value="192.168.100.1" style="width:130px"></label></div>
+<div class="row">
+<label class="label">DNS<br><input id="dh-dns" value="8.8.8.8" style="width:130px"></label>
+<label class="label">Domain<br><input id="dh-dom" value="termlite.local" style="width:130px"></label>
+<label class="label">Lease<br><input id="dh-lease" value="3600" type="number" style="width:80px">s</label>
+<label class="label">Server IP<br><input id="dh-sip" value="192.168.100.1" style="width:130px"></label></div>
+<div class="row"><button class="btn btn-s" onclick="saveDHCPConfig()">Save Config</button><span class="label" id="dhcp-conf-path">~/.config/termlite/dhcp.conf</span></div></div>
+<div class="grid" id="dhcp-cards"></div>
+<h3 class="label" style="margin:12px 0 6px">Active Leases</h3>
+<table><thead><tr><th>IP</th><th>MAC</th><th>Hostname</th><th>Remaining</th><th></th></tr></thead><tbody id="dhcp-leases"></tbody></table>
+<h3 class="label" style="margin:12px 0 6px">Static Reservations <span id="dhcp-res-count" class="badge badge-b">0</span></h3>
+<div class="crd" style="margin-bottom:8px"><div class="row">
+<label class="label">MAC<br><input id="dh-res-mac" placeholder="aa:bb:cc:dd:ee:ff" style="width:160px"></label>
+<label class="label">IP<br><input id="dh-res-ip" placeholder="192.168.1.50" style="width:140px"></label>
+<label class="label">Hostname<br><input id="dh-res-host" placeholder="optional" style="width:140px"></label>
+<button class="btn btn-s" onclick="addReservation()" style="margin-top:14px">Add</button>
+</div></div>
+<table><thead><tr><th>MAC</th><th>IP</th><th>Hostname</th><th></th></tr></thead><tbody id="dhcp-reservations"></tbody></table>
+<h3 class="label" style="margin:12px 0 6px">DHCP Log <button class="btn btn-s" onclick="clearDHCPLog()" style="margin-left:8px">Clear</button></h3>
+<table><thead><tr><th>Time</th><th>Type</th><th>MAC</th><th>Hostname</th></tr></thead><tbody id="dhcp-log"></tbody></table>
+<h3 class="label" style="margin:12px 0 6px">DHCP Frames <span id="dhcp-frame-count" class="badge badge-b">0</span>
+<button class="btn btn-s" onclick="loadDHCPFrames()" style="margin-left:8px">Refresh</button>
+<button class="btn btn-s" onclick="clearDHCPFrames()">Clear</button></h3>
+<div class="frame-viewer">
+<div class="frame-list-wrap"><table class="frame-table"><thead><tr><th>#</th><th>Time</th><th>Dir</th><th>Source</th><th>Destination</th><th>Len</th><th>Info</th></tr></thead><tbody id="dhcp-frames"></tbody></table></div>
+<div id="frame-detail" class="frame-detail" style="display:none">
+<div class="frame-tree" id="frame-tree"></div>
+<div class="frame-hex" id="frame-hex"></div>
+</div>
+</div>
+<div class="crd" style="margin-top:12px"><h3>Test DHCP</h3>
+<p style="margin:4px 0">Send a DHCP discover to verify the server responds:</p>
+<div class="row" style="align-items:center;gap:8px">
+<label class="label">Interface<br><select id="dh-iface" style="width:140px" onchange="updateTestCmd()"></select></label>
+<code id="dh-test-cmd" style="flex:1;padding:6px 10px;background:#0002;border-radius:4px;user-select:all">sudo nmap --script broadcast-dhcp-discover -e eth0</code>
+<button class="btn btn-s" onclick="copyTestCmd()">Copy</button>
+</div>
+<p class="label" style="margin-top:6px">Run this in a terminal. You should see a DHCPOFFER with your configured pool.</p>
+</div></div>
+
+<div class="panel" id="p-recordings"><div class="row"><button class="btn btn-s" onclick="loadRecordings()">Refresh</button></div>
+<table><thead><tr><th>Host</th><th>User</th><th>Duration</th><th>Events</th><th>Date</th><th></th></tr></thead><tbody id="rec-list"></tbody></table>
+<div class="empty" id="rec-empty">No recordings yet.</div></div>
+
+<div class="panel" id="p-workflows"><div class="row">
+<button class="btn" onclick="showWfBuilder()">+ Workflow</button><button class="btn btn-s" onclick="loadWorkflows()">Refresh</button></div>
+<table><thead><tr><th>Name</th><th>Actions</th><th>Schedule</th><th></th></tr></thead><tbody id="wf-list"></tbody></table>
+<div id="wf-builder" style="display:none" class="crd"><h3>Workflow Builder</h3>
+<div class="row"><label class="label">Name<br><input id="wf-name" style="width:200px"></label>
+<label class="label">Schedule (0=manual)<br><input id="wf-sched" type="number" value="0" style="width:80px">s</label></div>
+<div id="wf-actions"></div>
+<div class="row" style="margin-top:6px"><button class="btn btn-s" onclick="addWfAction()">+ Action</button>
+<span style="flex:1"></span><button class="btn" onclick="saveWorkflow()">Save</button></div></div>
+<h3 class="label" style="margin:12px 0 6px">Run History</h3>
+<table><thead><tr><th>WF</th><th>Time</th><th>Result</th></tr></thead><tbody id="wf-runs"></tbody></table></div>
+
+<div class="panel" id="p-annotations"><div class="row">
+<select id="ann-type"><option value="">All</option><option value="host">Host</option><option value="scan">Scan</option><option value="timeline">Timeline</option></select>
+<input id="ann-search" placeholder="search..." style="width:200px"><button class="btn btn-s" onclick="loadAnnotations()">Search</button>
+<span style="flex:1"></span><button class="btn" onclick="showAnnForm()">+ Note</button></div>
+<div id="ann-list"></div>
+<div id="ann-form" style="display:none" class="crd"><h3>New Note</h3>
+<div class="row"><select id="ann-f-type"><option value="host">Host</option><option value="scan">Scan</option><option value="timeline">Timeline</option></select>
+<input id="ann-f-target" placeholder="target ID" style="width:200px"><input id="ann-f-tags" placeholder="tags" style="width:150px"></div>
+<textarea id="ann-f-text" rows="3" style="width:100%;margin:4px 0" placeholder="Note..."></textarea>
+<button class="btn" onclick="saveAnnotation()">Save</button></div></div>
+
+<div class="panel" id="p-copilot"><div class="crd"><h3>AI Terminal Copilot</h3>
+<p class="label" style="margin-bottom:8px">Type #? in terminal for inline help, or use this panel.</p>
+<div class="row"><input id="cp-q" placeholder="Ask anything..." style="flex:1" onkeydown="if(event.key==='Enter')askPanel()">
+<button class="btn" onclick="askPanel()">Ask</button></div>
+<div id="cp-response" style="margin-top:8px;white-space:pre-wrap"></div></div>
+<div class="crd" style="margin-top:8px"><h3>LLM Config</h3>
+<div class="row"><label class="label">Endpoint<br><input id="cp-endpoint" placeholder="https://api.openai.com/..." style="width:300px"></label>
+<label class="label">Key<br><input id="cp-key" type="password" style="width:140px"></label>
+<label class="label">Model<br><input id="cp-model" value="gpt-3.5-turbo" style="width:120px"></label>
+<button class="btn btn-s" onclick="saveCpConfig()" style="margin-top:14px">Save</button></div>
+<p class="label">Without config, uses built-in pattern matching.</p></div>
+<h3 class="label" style="margin:12px 0 6px">History</h3><div id="cp-history"></div></div>
+
+<div class="panel" id="p-faq">
+<h3 style="color:var(--g);margin-bottom:12px">Frequently Asked Questions</h3>
+<div class="crd" style="margin-bottom:8px"><h3>DHCP won't start: "Failed to fetch"</h3>
+<p>The browser cannot reach the DHCP API. Check that TermLite is running and you are on the correct port (default 8443). If you get a login prompt, enter your vault password.</p></div>
+<div class="crd" style="margin-bottom:8px"><h3>DHCP won't start: "Permission denied"</h3>
+<p>DHCP uses UDP port 67 (privileged). Grant the capability to Python:</p>
+<pre style="background:#181818;padding:8px;border-radius:3px;margin:6px 0;font-size:11px;overflow-x:auto">sudo setcap cap_net_bind_service=+ep $(which python3)</pre>
+<p>For Docker, add <code>cap_add: [NET_BIND_SERVICE, NET_ADMIN]</code> and <code>network_mode: host</code>.</p></div>
+<div class="crd" style="margin-bottom:8px"><h3>DHCP won't start: "Port 67 bind failed: Address in use"</h3>
+<p>Another DHCP server is using port 67. Find and stop it:</p>
+<pre style="background:#181818;padding:8px;border-radius:3px;margin:6px 0;font-size:11px;overflow-x:auto">sudo ss -ulnp | grep :67
+sudo systemctl stop isc-dhcp-server   # or dnsmasq</pre></div>
+<div class="crd" style="margin-bottom:8px"><h3>How to change DHCP configuration?</h3>
+<p><b>Web UI:</b> DHCP tab &rarr; edit fields &rarr; click <b>Save Config</b>. Restart DHCP to apply.</p>
+<p><b>TUI:</b> <code>python tools/dhcp_config.py</code> (interactive) or <code>--show</code> to view.</p>
+<p>Both use the same file: <code>~/.config/termlite/dhcp.conf</code></p></div>
+<div class="crd" style="margin-bottom:8px"><h3>How to test DHCP without a real client?</h3>
+<pre style="background:#181818;padding:8px;border-radius:3px;margin:6px 0;font-size:11px;overflow-x:auto">ip -br link show                                          # find interface
+sudo nmap --script broadcast-dhcp-discover -e wlp3s0      # send discover</pre>
+<p>You should see a DHCPOFFER with your configured pool, gateway, and DNS.</p></div>
+<div class="crd" style="margin-bottom:8px"><h3>Leases show 0 after a discover test</h3>
+<p>Normal. <code>nmap</code> only sends DISCOVER (gets OFFER) but never sends REQUEST. No lease is assigned. A real client (e.g. <code>dhclient</code>) completes the full DORA handshake.</p></div>
+<div class="crd" style="margin-bottom:8px"><h3>How to reset my password?</h3>
+<p>Delete the vault and restart: <code>rm ~/.local/share/termlite/vault.json</code></p>
+<p>Next login creates a new vault with your new password.</p></div>
+<div class="crd" style="margin-bottom:8px"><h3>Where is data stored?</h3>
+<table><tbody>
+<tr><td>DHCP config</td><td><code>~/.config/termlite/dhcp.conf</code></td></tr>
+<tr><td>Vault</td><td><code>~/.local/share/termlite/vault.json</code></td></tr>
+<tr><td>Leases, logs, scans</td><td><code>~/.local/share/termlite/</code></td></tr>
+<tr><td>Docker data</td><td><code>/data</code> (mounted volume)</td></tr>
+</tbody></table></div>
+<div class="crd" style="margin-bottom:8px"><h3>How to run on a different port?</h3>
+<pre style="background:#181818;padding:8px;border-radius:3px;margin:6px 0;font-size:11px;overflow-x:auto">TERMLITE_PORT=9090 python -m backend.main</pre></div>
+</div>
+
+<div class="panel" id="p-settings"><div class="crd"><h3>Auth</h3>
+<div class="row"><input id="set-pass" type="password" placeholder="password"><button class="btn" onclick="doLogin()">Login</button></div></div>
+<div class="crd" style="margin-top:8px"><h3>About</h3><p>TermLite v1.0 — Ctrl+Shift+P for commands</p></div></div>
+
+</div>
+</div><!-- end .app-body -->
+<div class="palette palette-overlay" id="palette" onclick="if(event.target===this)closePal()">
+<div class="palette-box"><input id="pal-input" placeholder="Type a command..." oninput="filterPal()" onkeydown="palKey(event)">
+<div class="palette-list" id="pal-list"></div></div></div>
+<div class="copilot-float" id="cp-float"><div class="q" id="cp-fq"></div><div class="a" id="cp-fa"></div></div>
+<div class="toast" id="toast"></div>
+<div class="status-bar" id="status-bar">Ready</div>
+
+<script>
+const LOGO_SVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 6.0 3.214096" preserveAspectRatio="xMidYMid meet" role="img" aria-label="WDIY"><title>WDIY</title><g transform="translate(92.820084,-179.975632)" fill="currentColor" fill-rule="evenodd"><path d="M-90.269,180.707C-90.27,180.704,-90.281,180.555,-90.293,180.376C-90.305,180.197,-90.316,180.042,-90.317,180.032L-90.319,180.014L-90.296,180.014C-90.284,180.014,-90.259,180.012,-90.241,180.01C-90.222,180.008,-90.192,180.006,-90.173,180.005L-90.137,180.003L-90.129,180.131C-90.124,180.202,-90.119,180.27,-90.118,180.282L-90.116,180.304L-90.055,180.206C-90.022,180.153,-89.977,180.081,-89.957,180.048L-89.919,179.987L-89.883,179.985C-89.864,179.984,-89.825,179.981,-89.797,179.978C-89.769,179.976,-89.739,179.975,-89.73,179.976L-89.714,179.977L-89.826,180.146L-89.938,180.315L-89.797,180.491C-89.719,180.587,-89.656,180.668,-89.656,180.669C-89.656,180.671,-89.657,180.672,-89.659,180.672C-89.676,180.672,-89.857,180.684,-89.861,180.686C-89.866,180.687,-89.896,180.651,-89.971,180.554C-90.028,180.481,-90.076,180.421,-90.078,180.423C-90.08,180.424,-90.087,180.434,-90.093,180.446L-90.105,180.467L-90.097,180.582C-90.091,180.667,-90.09,180.697,-90.094,180.699C-90.099,180.703,-90.137,180.706,-90.21,180.709C-90.258,180.712,-90.268,180.711,-90.269,180.707z"/><path d="M-89.191,180.769C-89.268,180.753,-89.311,180.74,-89.36,180.717C-89.394,180.7,-89.472,180.651,-89.481,180.64C-89.485,180.635,-89.483,180.628,-89.446,180.493C-89.44,180.47,-89.428,180.473,-89.404,180.504C-89.35,180.572,-89.267,180.622,-89.189,180.636C-89.153,180.642,-89.15,180.642,-89.129,180.635C-89.093,180.624,-89.075,180.598,-89.082,180.566C-89.086,180.544,-89.122,180.514,-89.183,180.482C-89.255,180.445,-89.277,180.431,-89.31,180.4C-89.366,180.347,-89.383,180.292,-89.367,180.217C-89.35,180.135,-89.299,180.085,-89.207,180.06C-89.169,180.049,-89.099,180.048,-89.053,180.058C-88.98,180.074,-88.906,180.105,-88.844,180.146C-88.811,180.168,-88.807,180.171,-88.809,180.18C-88.811,180.186,-88.82,180.221,-88.83,180.258C-88.848,180.323,-88.849,180.326,-88.858,180.325C-88.863,180.324,-88.871,180.319,-88.875,180.313C-88.886,180.297,-88.933,180.252,-88.952,180.239C-89.003,180.204,-89.07,180.181,-89.113,180.185C-89.166,180.19,-89.196,180.228,-89.177,180.266C-89.168,180.285,-89.144,180.302,-89.079,180.337C-88.975,180.393,-88.925,180.435,-88.901,180.486C-88.888,180.514,-88.885,180.566,-88.894,180.603C-88.922,180.711,-89.011,180.774,-89.136,180.772C-89.157,180.772,-89.181,180.771,-89.191,180.769z"/><path d="M-91.104,180.904C-91.135,180.835,-91.199,180.692,-91.247,180.585C-91.294,180.479,-91.333,180.392,-91.332,180.391C-91.33,180.39,-91.249,180.353,-91.135,180.302C-91.081,180.278,-91.022,180.254,-91.004,180.248C-90.924,180.223,-90.849,180.234,-90.8,180.279C-90.776,180.3,-90.758,180.33,-90.743,180.373C-90.733,180.402,-90.731,180.413,-90.731,180.444C-90.731,180.474,-90.733,180.485,-90.742,180.507C-90.753,180.537,-90.772,180.572,-90.781,180.579C-90.784,180.582,-90.787,180.585,-90.787,180.587C-90.787,180.59,-90.751,180.61,-90.581,180.697C-90.521,180.729,-90.467,180.757,-90.462,180.76C-90.453,180.766,-90.457,180.768,-90.547,180.808C-90.599,180.831,-90.645,180.85,-90.65,180.85C-90.654,180.85,-90.72,180.816,-90.796,180.775L-90.934,180.7L-90.96,180.712C-90.974,180.718,-90.987,180.724,-90.987,180.724C-90.987,180.725,-90.965,180.775,-90.938,180.836C-90.91,180.898,-90.887,180.95,-90.887,180.953C-90.886,180.957,-90.91,180.97,-90.963,180.994C-91.005,181.013,-91.042,181.029,-91.044,181.029C-91.046,181.029,-91.073,180.972,-91.104,180.904z"/><path d="M-88.329,181.181C-88.367,181.155,-88.399,181.132,-88.4,181.131C-88.401,181.13,-88.362,181.073,-88.314,181.003C-88.266,180.933,-88.228,180.875,-88.229,180.874C-88.232,180.871,-88.365,180.779,-88.401,180.754L-88.419,180.742L-88.506,180.868C-88.554,180.937,-88.594,180.994,-88.596,180.994C-88.6,180.994,-88.742,180.897,-88.742,180.894C-88.742,180.893,-88.563,180.634,-88.382,180.374C-88.362,180.345,-88.345,180.321,-88.343,180.32C-88.34,180.32,-88.23,180.394,-88.196,180.419C-88.196,180.419,-88.227,180.465,-88.265,180.521C-88.304,180.576,-88.336,180.624,-88.337,180.626C-88.338,180.63,-88.305,180.655,-88.246,180.695C-88.195,180.73,-88.152,180.76,-88.15,180.76C-88.148,180.761,-88.114,180.715,-88.075,180.659C-88.036,180.602,-88.003,180.556,-88.001,180.556C-87.997,180.556,-87.857,180.653,-87.857,180.656C-87.857,180.662,-88.252,181.23,-88.256,181.23C-88.258,181.23,-88.291,181.208,-88.329,181.181z"/><path d="M-91.754,181.531C-91.889,181.512,-92.043,181.367,-92.083,181.222C-92.093,181.183,-92.092,181.109,-92.081,181.069C-92.049,180.958,-91.935,180.846,-91.825,180.817C-91.785,180.806,-91.704,180.807,-91.664,180.819C-91.604,180.836,-91.541,180.876,-91.484,180.932C-91.431,180.985,-91.395,181.04,-91.375,181.099C-91.365,181.129,-91.362,181.143,-91.361,181.18C-91.359,181.232,-91.363,181.26,-91.379,181.302C-91.403,181.365,-91.466,181.44,-91.53,181.482C-91.599,181.528,-91.67,181.544,-91.754,181.531z"/><path d="M-90.371,181.625C-90.383,181.62,-90.391,181.607,-90.417,181.549C-90.474,181.422,-90.475,181.421,-90.488,181.418C-90.495,181.417,-90.549,181.416,-90.608,181.416L-90.716,181.416L-90.724,181.431C-90.736,181.452,-90.772,181.484,-90.795,181.495C-90.86,181.525,-90.931,181.513,-90.977,181.463C-90.989,181.451,-91.003,181.43,-91.009,181.418C-91.02,181.397,-91.021,181.391,-91.021,181.36C-91.021,181.328,-91.02,181.322,-91.009,181.299C-90.993,181.265,-90.965,181.238,-90.931,181.222C-90.908,181.21,-90.901,181.209,-90.87,181.209C-90.808,181.208,-90.765,181.23,-90.732,181.277L-90.715,181.303L-90.576,181.304C-90.436,181.306,-90.436,181.306,-90.417,181.315C-90.398,181.324,-90.396,181.327,-90.375,181.369C-90.363,181.394,-90.335,181.456,-90.312,181.507C-90.289,181.558,-90.268,181.604,-90.265,181.608C-90.253,181.626,-90.259,181.629,-90.313,181.629C-90.34,181.628,-90.366,181.627,-90.371,181.625z"/><path d="M-87.689,181.815C-87.787,181.79,-87.87,181.716,-87.921,181.607C-87.961,181.522,-87.962,181.428,-87.925,181.347C-87.88,181.252,-87.77,181.161,-87.654,181.122C-87.641,181.117,-87.612,181.111,-87.59,181.107C-87.544,181.1,-87.501,181.104,-87.452,181.12C-87.349,181.153,-87.252,181.266,-87.222,181.386C-87.208,181.442,-87.216,181.523,-87.241,181.578C-87.277,181.657,-87.359,181.734,-87.458,181.782C-87.517,181.811,-87.551,181.819,-87.611,181.821C-87.649,181.822,-87.666,181.821,-87.689,181.815z"/><path d="M-91.18,182.039C-91.241,182.015,-91.284,181.955,-91.284,181.892C-91.285,181.847,-91.273,181.82,-91.236,181.783C-91.198,181.745,-91.182,181.739,-91.12,181.739C-91.078,181.739,-91.074,181.74,-91.05,181.751C-91.022,181.765,-90.989,181.795,-90.974,181.822L-90.964,181.838L-90.802,181.838L-90.64,181.838L-90.64,181.876C-90.64,181.897,-90.641,181.922,-90.642,181.932L-90.644,181.95L-90.804,181.95L-90.964,181.95L-90.981,181.974C-91,182.002,-91.037,182.034,-91.058,182.04C-91.065,182.042,-91.091,182.045,-91.116,182.046C-91.154,182.047,-91.163,182.046,-91.18,182.039z"/><path d="M-90.43,182.097C-90.443,182.092,-90.446,182.087,-90.446,182.064L-90.446,182.044L-90.474,182.031C-90.51,182.014,-90.523,182.002,-90.537,181.977C-90.553,181.948,-90.555,181.903,-90.543,181.874C-90.532,181.848,-90.495,181.813,-90.473,181.807C-90.455,181.802,-90.451,181.798,-90.448,181.778C-90.443,181.749,-90.442,181.746,-90.432,181.742C-90.426,181.739,-90.403,181.737,-90.376,181.737L-90.329,181.737L-90.326,181.748C-90.323,181.754,-90.322,181.818,-90.323,181.926C-90.324,182.07,-90.325,182.094,-90.33,182.098C-90.337,182.102,-90.418,182.102,-90.43,182.097z"/><path d="M-88.591,182.128L-88.591,181.999L-88.701,181.812C-88.762,181.709,-88.811,181.623,-88.811,181.621C-88.811,181.618,-88.783,181.617,-88.72,181.618L-88.628,181.619L-88.568,181.729C-88.535,181.789,-88.507,181.838,-88.505,181.838C-88.504,181.838,-88.477,181.789,-88.445,181.729L-88.387,181.619L-88.297,181.618C-88.248,181.618,-88.207,181.618,-88.207,181.619C-88.207,181.621,-88.414,181.971,-88.423,181.983C-88.427,181.989,-88.428,182.018,-88.428,182.124L-88.428,182.256L-88.509,182.256L-88.591,182.256L-88.591,182.128z"/><path d="M-89.308,182.253C-89.309,182.252,-89.31,182.227,-89.309,182.198L-89.309,182.146L-89.264,182.145L-89.218,182.144L-89.218,181.937L-89.218,181.73L-89.264,181.729L-89.309,181.728L-89.309,181.673L-89.309,181.619L-89.136,181.618L-88.962,181.617L-88.962,181.673L-88.962,181.73L-89.007,181.73L-89.052,181.73L-89.052,181.937L-89.052,182.144L-89.007,182.144L-88.962,182.144L-88.962,182.2L-88.962,182.256L-89.135,182.256C-89.229,182.256,-89.307,182.255,-89.308,182.253z"/><path d="M-89.906,182.262C-89.962,182.248,-89.99,182.234,-90.052,182.192C-90.115,182.15,-90.15,182.131,-90.192,182.113L-90.219,182.103L-90.219,182.053C-90.218,182.025,-90.218,181.942,-90.218,181.868L-90.217,181.733L-90.201,181.726C-90.162,181.711,-90.115,181.686,-90.064,181.652C-90.005,181.613,-89.953,181.586,-89.917,181.577C-89.823,181.553,-89.733,181.562,-89.646,181.605C-89.56,181.648,-89.498,181.721,-89.464,181.821C-89.453,181.85,-89.453,181.856,-89.453,181.919L-89.453,181.987L-89.467,182.025C-89.487,182.08,-89.51,182.117,-89.545,182.155C-89.598,182.21,-89.66,182.246,-89.739,182.264C-89.787,182.275,-89.858,182.274,-89.906,182.262z"/><path d="M-92.152,182.549C-92.178,182.546,-92.225,182.541,-92.257,182.537C-92.288,182.534,-92.338,182.529,-92.367,182.526C-92.396,182.522,-92.435,182.518,-92.454,182.516C-92.473,182.514,-92.513,182.509,-92.542,182.506C-92.571,182.503,-92.62,182.498,-92.651,182.494C-92.681,182.491,-92.729,182.486,-92.757,182.483C-92.786,182.48,-92.81,182.477,-92.811,182.476C-92.813,182.474,-92.8,182.436,-92.783,182.391C-92.754,182.314,-92.752,182.309,-92.742,182.307C-92.736,182.307,-92.705,182.311,-92.672,182.316C-92.64,182.321,-92.588,182.329,-92.559,182.334C-92.529,182.338,-92.495,182.343,-92.483,182.345C-92.471,182.347,-92.437,182.353,-92.408,182.357C-92.378,182.362,-92.339,182.368,-92.32,182.37C-92.302,182.373,-92.287,182.375,-92.287,182.375C-92.286,182.374,-92.373,182.314,-92.479,182.241C-92.586,182.168,-92.674,182.107,-92.675,182.106C-92.675,182.104,-92.663,182.068,-92.646,182.024L-92.616,181.945L-92.597,181.945C-92.587,181.945,-92.555,181.948,-92.528,181.951C-92.5,181.955,-92.455,181.961,-92.427,181.964C-92.399,181.967,-92.365,181.972,-92.351,181.974C-92.329,181.977,-92.302,181.98,-92.197,181.993C-92.178,181.995,-92.159,181.997,-92.154,181.997C-92.148,181.997,-92.215,181.952,-92.34,181.872C-92.448,181.804,-92.537,181.747,-92.538,181.745C-92.542,181.742,-92.481,181.576,-92.477,181.577C-92.471,181.578,-91.883,181.983,-91.883,181.986C-91.883,181.99,-91.945,182.161,-91.948,182.164C-91.951,182.167,-91.989,182.163,-92.237,182.138C-92.267,182.135,-92.31,182.131,-92.332,182.128C-92.354,182.126,-92.376,182.123,-92.38,182.122C-92.387,182.12,-92.388,182.121,-92.382,182.126C-92.379,182.129,-92.3,182.184,-92.206,182.249C-92.112,182.313,-92.034,182.368,-92.031,182.37C-92.024,182.377,-92.09,182.555,-92.099,182.554C-92.103,182.554,-92.126,182.551,-92.152,182.549z"/><path d="M-87.128,182.564C-87.143,182.559,-87.167,182.547,-87.182,182.537C-87.243,182.495,-87.275,182.442,-87.301,182.339C-87.31,182.305,-87.317,182.277,-87.318,182.277C-87.318,182.277,-87.335,182.28,-87.355,182.285C-87.475,182.316,-87.535,182.329,-87.537,182.328C-87.541,182.326,-87.582,182.16,-87.58,182.158C-87.579,182.158,-87.527,182.145,-87.466,182.129C-87.404,182.114,-87.299,182.089,-87.233,182.072C-87.167,182.056,-87.067,182.031,-87.011,182.018C-86.955,182.004,-86.907,181.993,-86.903,181.994C-86.898,181.995,-86.89,182.022,-86.867,182.117C-86.824,182.288,-86.82,182.309,-86.82,182.357C-86.82,182.467,-86.873,182.536,-86.98,182.566C-87.022,182.578,-87.092,182.577,-87.128,182.564z"/><path d="M-90.937,182.607C-90.969,182.591,-90.996,182.563,-91.011,182.532C-91.019,182.513,-91.021,182.505,-91.021,182.473C-91.021,182.439,-91.02,182.434,-91.008,182.41C-90.992,182.377,-90.966,182.351,-90.934,182.336C-90.911,182.325,-90.905,182.324,-90.864,182.324C-90.823,182.324,-90.818,182.325,-90.798,182.335C-90.769,182.35,-90.741,182.375,-90.725,182.4L-90.712,182.419L-90.597,182.418C-90.518,182.417,-90.48,182.416,-90.477,182.413C-90.474,182.41,-90.451,182.362,-90.425,182.304L-90.378,182.2L-90.329,182.199C-90.302,182.198,-90.276,182.2,-90.27,182.202C-90.26,182.206,-90.26,182.206,-90.266,182.22C-90.268,182.228,-90.285,182.266,-90.302,182.305C-90.32,182.343,-90.346,182.401,-90.36,182.432C-90.389,182.497,-90.407,182.52,-90.431,182.525C-90.438,182.527,-90.505,182.529,-90.581,182.53L-90.717,182.532L-90.73,182.552C-90.746,182.577,-90.771,182.599,-90.796,182.611C-90.813,182.619,-90.821,182.62,-90.863,182.62C-90.909,182.62,-90.91,182.62,-90.937,182.607z"/><path d="M-89.824,182.831C-89.825,182.829,-89.826,182.809,-89.826,182.786L-89.826,182.744L-88.327,182.744L-86.828,182.744L-86.828,182.789L-86.828,182.833L-88.325,182.833C-89.148,182.833,-89.822,182.832,-89.824,182.831z"/><path d="M-90.825,182.969L-90.825,182.926L-88.827,182.926L-86.828,182.926L-86.828,182.969L-86.828,183.012L-88.827,183.012L-90.825,183.012L-90.825,182.969z"/><path d="M-92.82,183.147L-92.82,183.105L-89.824,183.105L-86.828,183.105L-86.828,183.147L-86.828,183.19L-89.824,183.19L-92.82,183.19L-92.82,183.147z"/></g></svg>`;
+let token=localStorage.getItem('tl_token')||'',currentPanel='dash',termTabs=[{id:0}],activeTab=0,_pollInterval=null;
+function $(id){return document.getElementById(id)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function ft(ts){return ts?new Date(ts*1000).toLocaleTimeString():'-'}
+function fd(ts){return ts?new Date(ts*1000).toLocaleString():'-'}
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+async function api(p,o={}){const h={'Content-Type':'application/json',...(o.headers||{})};if(token)h['Authorization']='Bearer '+token;
+const r=await fetch(p,{...o,headers:h});
+if(r.status===401){var pw=prompt('Login required. Enter password:');if(!pw)throw new Error('Login required');
+var lr=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});
+if(!lr.ok)throw new Error('Wrong password');var ld=await lr.json();token=ld.token;localStorage.setItem('tl_token',token);
+h['Authorization']='Bearer '+token;var r2=await fetch(p,{...o,headers:h});if(!r2.ok){var e2=await r2.json().catch(function(){return{}});throw new Error(e2.error||r2.statusText)}return r2.json()}
+if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.error||r.statusText)}return r.json()}
+
+function buildBC(path){const bc=$('breadcrumb');if(!bc)return;const parts=(path||'').split('/').filter(Boolean);
+bc.innerHTML=parts.map((p,i)=>'<a href="#">'+esc(p)+'</a>').join(' / ')}
+
+function newTermTab(){const idx=termTabs.length;termTabs.push({id:idx});activeTab=idx;renderTermTabs();toast('New Terminal '+(idx+1))}
+function renderTermTabs(){const c=$('term-tabs');if(!c)return;c.innerHTML=termTabs.map((t,i)=>
+'<div class="term-tab'+(i===activeTab?' act':'')+'" onclick="switchTermTab('+i+')" data-idx="'+i+'">Terminal '+(i+1)+'</div>').join('')+
+'<button class="btn-s" onclick="newTermTab()" style="font-size:10px;padding:2px 6px">+</button>'}
+function switchTermTab(i){activeTab=i;renderTermTabs()}
+
+/* Ticket endpoints: /api/connect/ssh and /api/connect/vnc */
+async function getTicket(type){try{const d=await api('/api/connect/'+type,{method:'POST',body:JSON.stringify({host:$('s-host').value,port:+($('s-port').value||22),username:$('s-user').value,password:$('s-pass').value,key_data:$('keydata').value||''})});return d.ticket}catch(e){return null}}
+function wsConnect(type,ticket){const proto=location.protocol==='https:'?'wss:':'ws:';
+const url=proto+'//'+location.host+'/ws/ssh?ticket='+ticket;return new WebSocket(url)}
+function wsVncConnect(ticket){const proto=location.protocol==='https:'?'wss:':'ws:';
+const url=proto+'//'+location.host+'/ws/vnc?ticket='+ticket;return new WebSocket(url)}
+
+const CMD={
+share:function(){$('shareList').style.display=$('shareList').style.display==='none'?'block':'none';toast('Share Terminal')},
+reconnect:function(){toast('Reconnecting...');$('reconn').classList.remove('vis')}
+};
+
+function showPanel(n){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('vis')});
+var p=$('p-'+n);if(p)p.classList.add('vis');document.querySelectorAll('.nav-item').forEach(function(b){b.classList.toggle('act',b.dataset.p===n)});
+var ms=$('moreSection');if(ms&&ms.classList.contains('hidden')){var inMore=ms.querySelector('.nav-item[data-p="'+n+'"]');if(inMore){ms.classList.remove('hidden');var mt=$('moreToggle');if(mt)mt.classList.remove('closed');localStorage.setItem('tl_nav_more','0')}}
+if(window.innerWidth<=768){var sb=$('sidebar');if(sb)sb.classList.remove('mobile-open');var ov=$('sidebarOverlay');if(ov)ov.classList.remove('vis')}
+currentPanel=n;clearInterval(_pollInterval);_pollInterval=null;
+var loaders={dash:loadDash,timeline:loadTL,pulse:loadPulse,vault:loadVault,honeypot:loadHP,dhcp:loadDHCP,
+recordings:loadRecs,workflows:loadWFs,annotations:loadAnns,copilot:loadCpHist,scans:loadScanHist,topo:loadTopo};
+if(loaders[n])loaders[n]();
+var _pollMap={dash:loadDash,dhcp:refreshDHCPData,honeypot:loadHP,pulse:loadPulse,timeline:loadTL};
+var _pollRate={dash:10000};
+if(_pollMap[n])_pollInterval=setInterval(_pollMap[n],_pollRate[n]||5000)}
+
+async function loadDash(){try{var h=await api('/health'),tl=await api('/api/timeline?n=8').catch(function(){return{events:[]}}),
+ds=await api('/api/dhcp/status').catch(function(){return{running:false}});setStatus(true);
+$('dash-cards').innerHTML='<div class="crd"><div class="stat">'+h.version+'</div><div class="label">Version</div></div>'+
+'<div class="crd"><div class="stat">'+Math.round(h.uptime)+'s</div><div class="label">Uptime</div></div>'+
+'<div class="crd"><div class="stat">'+(h.held_sessions||0)+'</div><div class="label">Held Sessions</div></div>'+
+'<div class="crd"><div class="stat">'+(h.active_shares||0)+'</div><div class="label">Shares</div></div>'+
+'<div class="crd"><div class="stat">'+(ds.running?'ON':'OFF')+'</div><div class="label">DHCP</div></div>';
+$('dash-tl').innerHTML=(tl.events||[]).map(function(e){return'<tr><td>'+ft(e.ts)+'</td><td><span class="badge badge-'+(e.severity==='critical'?'r':e.severity==='warning'?'y':'g')+'">'+esc(e.severity)+'</span></td><td>'+esc(e.event_type)+'</td><td>'+esc(e.host)+'</td><td>'+esc((e.detail||'').slice(0,80))+'</td></tr>'}).join('')}catch(e){setStatus(false)}}
+
+async function sshConnect(){var h=$('s-host').value,u=$('s-user').value;if(!h||!u)return toast('Need host+user');
+var port=+($('s-port').value||22),pw=$('s-pass').value,key=$('keydata').value,rec=$('s-record').checked;
+$('status-bar').textContent='Loading...';toast('Connecting...');
+try{
+/* 1. Save session record */
+var d=await api('/api/sessions',{method:'POST',body:JSON.stringify({host:h,port:port,username:u,password:pw,keydata:key})});
+$('sess-info').textContent=u+'@'+h+' · Session '+d.id;buildBC(h+'/'+u);
+
+/* 2. Get SSH ticket */
+var ticketResp=await api('/api/connect/ssh',{method:'POST',body:JSON.stringify({host:h,port:port,username:u,password:pw,key_data:key})});
+if(!ticketResp||!ticketResp.ticket){$('status-bar').textContent='Ready';return toast('Failed to get ticket')}
+
+/* 3. Open WebSocket */
+var proto=location.protocol==='https:'?'wss:':'ws:';
+var ws=new WebSocket(proto+'//'+location.host+'/ws/ssh?ticket='+ticketResp.ticket);
+
+/* 4. Create xterm terminal */
+var termEl=$('term-area');termEl.innerHTML='';
+var term=new Terminal({cursorBlink:true,fontSize:14,fontFamily:'monospace',theme:{background:'#000',foreground:'#e0e0e0',cursor:'#4ade80'}});
+term.open(termEl);
+try{term.resize(Math.floor(termEl.clientWidth/term._core._renderService.dimensions.css.cell.width),Math.floor(termEl.clientHeight/term._core._renderService.dimensions.css.cell.height))}catch(e){}
+
+/* 5. Bridge I/O */
+var recBuf=rec?[]:'';
+ws.onopen=function(){$('status-bar').textContent='Ready';toast('Connected');
+  /* Send initial resize */
+  try{ws.send(JSON.stringify({resize:{cols:term.cols,rows:term.rows}}))}catch(e){}};
+ws.onmessage=function(ev){
+  if(typeof ev.data==='string'){
+    try{var j=JSON.parse(ev.data);
+      if(j.type==='heartbeat'||j.type==='pong')return;
+      if(j.status){toast(j.status);return}
+      if(j.error){toast(j.error);return}
+    }catch(e){}
+    term.write(ev.data);
+    if(rec&&recBuf)recBuf.push(ev.data);
+  }};
+ws.onclose=function(){term.write('\r\n\x1b[33m[Connection closed]\x1b[0m\r\n');$('status-bar').textContent='Disconnected';toast('Disconnected')};
+ws.onerror=function(){toast('WebSocket error')};
+term.onData(function(data){if(ws.readyState===1)ws.send(data)});
+term.onResize(function(sz){if(ws.readyState===1)ws.send(JSON.stringify({resize:{cols:sz.cols,rows:sz.rows}}))});
+
+/* Store references for tab management */
+termTabs[activeTab].term=term;termTabs[activeTab].ws=ws;termTabs[activeTab].host=h;
+
+}catch(e){$('status-bar').textContent='Ready';toast(e.message)}}
+function shareSession(){CMD.share()}
+
+async function runScan(){var h=$('sc-host').value;if(!h)return toast('Enter target');$('scan-status').textContent='Scanning...';
+try{var d=await api('/api/scan/host',{method:'POST',body:JSON.stringify({host:h,ports:$('sc-profile').value})});
+$('scan-status').textContent='Ready';
+$('scan-results').innerHTML='<div class="crd"><h3>'+esc(d.host)+'</h3><p>'+(d.open_ports?d.open_ports.length:0)+' ports · '+esc(d.os_guess||'?')+' · '+d.scan_time_ms+'ms</p>'+
+'<table><thead><tr><th>Port</th><th>State</th><th>Service</th><th>Banner</th></tr></thead><tbody>'+
+(d.open_ports||[]).map(function(p){return'<tr><td>'+p.port+'</td><td class="badge badge-g">open</td><td>'+esc(p.service)+'</td><td>'+esc((p.banner||'').slice(0,60))+'</td></tr>'}).join('')+'</tbody></table></div>';
+loadScanHist()}catch(e){$('scan-status').textContent='Ready';toast(e.message)}}
+
+function showHistory(){showPanel('scans');loadScanHist()}
+function openReport(){var h=$('sc-host').value;if(h)window.open('/api/scan/report/'+encodeURIComponent(h),'_blank');else toast('Run a scan first')}
+
+async function loadScanHist(){try{var d=await api('/api/scan/history?limit=20');
+$('scan-history').innerHTML=(d.scans||[]).map(function(s){return'<tr><td>'+esc(s.host)+'</td><td>'+(s.open_ports?s.open_ports.length:0)+'</td><td>'+esc(s.os_guess||'?')+'</td><td>'+fd(s.ts)+'</td><td><a href="/api/scan/report/'+s.id+'" target="_blank">Report</a></td></tr>'}).join('')}catch(e){}}
+
+async function loadTopo(){try{var r=await fetch('/api/topology/svg');$('topo-svg').innerHTML=await r.text()}catch(e){$('topo-svg').innerHTML='<div class="empty">Run scans to build topology.</div>'}}
+
+async function loadTL(){try{var sev=$('tl-filter').value,q=$('tl-search').value,url='/api/timeline?n=50';if(sev)url+='&severity='+sev;
+var d=await api(url),ev=d.events||[];if(q)ev=ev.filter(function(e){return(e.detail||'').toLowerCase().includes(q.toLowerCase())||(e.event_type||'').includes(q.toLowerCase())});
+$('tl-body').innerHTML=ev.map(function(e){return'<tr><td>'+ft(e.ts)+'</td><td><span class="badge badge-'+(e.severity==='critical'?'r':e.severity==='warning'?'y':'g')+'">'+esc(e.severity)+'</span></td><td>'+esc(e.event_type)+'</td><td>'+esc(e.host)+'</td><td>'+esc((e.detail||'').slice(0,100))+'</td><td><button class="btn btn-s" onclick="annotateEv(\''+( e.id||'')+'\')">N</button></td></tr>'}).join('')}catch(e){}}
+function loadTimeline(){loadTL()}
+
+async function loadPulse(){try{var d=await api('/api/pulse/summary'),pr=await api('/api/pulse/probes').catch(function(){return{probes:[]}});
+$('pulse-cards').innerHTML=(d.metrics||[]).map(function(m){return'<div class="crd"><div class="stat">'+(m.latest?m.latest.toFixed(1):'-')+'</div><div class="label">'+esc(m.host)+' '+esc(m.metric)+'</div></div>'}).join('')||'<div class="empty">No metrics</div>';
+$('probe-list').innerHTML=(pr.probes||[]).map(function(p){return'<tr><td>'+esc(p.host)+'</td><td>'+esc(p.probe_type)+'</td><td>'+p.interval_s+'s</td><td><span class="badge badge-'+(p.active?'g':'r')+'">'+(p.active?'on':'off')+'</span></td><td><button class="btn btn-s" onclick="delProbe('+p.id+')">x</button></td></tr>'}).join('')}catch(e){}}
+function loadPulseMetrics(){loadPulse()}
+function showProbes(){showPanel('pulse');loadPulse()}
+function addProbe(){showPanel('pulse');toast('Configure probe');loadPulse()}
+async function delProbe(id){try{await api('/api/pulse/probes/'+id,{method:'DELETE'});loadPulse()}catch(e){toast(e.message)}}
+
+async function loadVault(){try{var d=await api('/api/vault/list');
+$('vault-list').innerHTML=(d.credentials||[]).map(function(c){return'<tr><td>'+esc(c.label)+'</td><td>'+esc(c.host)+'</td><td>'+esc(c.username)+'</td><td><button class="btn btn-s" onclick="showPanel(\'sessions\')">Use</button> <button class="btn btn-s" onclick="vaultDel('+c.id+')">x</button></td></tr>'}).join('')}catch(e){}}
+async function vaultAdd(){try{await api('/api/vault/add',{method:'POST',body:JSON.stringify({label:$('v-label').value,host:$('v-host').value,username:$('v-user').value,password:$('v-pass').value})});
+toast('Saved');loadVault()}catch(e){toast(e.message)}}
+async function vaultDel(id){try{await api('/api/vault/'+id,{method:'DELETE'});loadVault()}catch(e){toast(e.message)}}
+async function rotateFromVault(){var h=prompt('Host:'),u=prompt('User:'),p=prompt('Current password:');if(!h||!u||!p)return;
+try{var r=await api('/api/rotate',{method:'POST',body:JSON.stringify({host:h,username:u,old_password:p})});toast(r.success?'Rotated!':'Failed: '+r.error)}catch(e){toast(e.message)}}
+
+async function loadHP(){try{var d=await api('/api/honeypot/status');$('hp-status').textContent=d.running?'Running':'Stopped';
+$('hp-status').className='badge '+(d.running?'badge-g':'badge-r');$('hpToggle').textContent=d.running?'Stop':'Start Honeypot';
+$('hp-stats').innerHTML='<div class="crd"><div class="stat">'+(d.total_attempts||0)+'</div><div class="label">Attempts</div></div>'+
+'<div class="crd"><div class="stat">'+(d.unique_ips||0)+'</div><div class="label">Unique IPs</div></div>';
+var c=await api('/api/honeypot/captures?n=30');$('hpCaptures').innerHTML=(c.captures||[]).map(function(x){return'<tr><td>'+ft(x.ts)+'</td><td>'+esc(x.ip)+'</td><td>'+esc(x.username)+'</td><td>'+esc(x.password)+'</td></tr>'}).join('')}catch(e){}}
+async function toggleHoneypot(){var on=$('hp-status').textContent==='Running';try{await api('/api/honeypot/'+(on?'stop':'start'),{method:'POST'});toast(on?'Stopped':'Started');loadHP()}catch(e){toast(e.message)}}
+
+async function loadDHCP(){try{var s=await api('/api/dhcp/status');$('dhcp-status').textContent=s.running?'Running':'Stopped';
+$('dhcp-status').className='badge '+(s.running?'badge-g':'badge-r');$('dhcp-toggle').textContent=s.running?'Stop DHCP':'Start DHCP';
+if(s.pool_start)$('dh-start').value=s.pool_start;if(s.pool_end)$('dh-end').value=s.pool_end;
+if(s.subnet)$('dh-mask').value=s.subnet;if(s.gateway)$('dh-gw').value=s.gateway;
+if(s.dns)$('dh-dns').value=s.dns;if(s.domain)$('dh-dom').value=s.domain;
+if(s.lease_time)$('dh-lease').value=s.lease_time;if(s.server_ip)$('dh-sip').value=s.server_ip;
+$('dhcp-cards').innerHTML='<div class="crd"><div class="stat">'+(s.total_ips||0)+'</div><div class="label">Pool</div></div>'+
+'<div class="crd"><div class="stat">'+(s.leased||0)+'</div><div class="label">Leased</div></div>'+
+'<div class="crd"><div class="stat">'+(s.available||0)+'</div><div class="label">Available</div></div>'+
+'<div class="crd"><div class="stat">'+(s.reserved||0)+'</div><div class="label">Reserved</div></div>';
+var l=await api('/api/dhcp/leases');$('dhcp-leases').innerHTML=(l.leases||[]).map(function(x){return'<tr><td>'+esc(x.ip)+'</td><td><code>'+esc(x.mac)+'</code></td><td>'+esc(x.hostname)+'</td><td>'+(x.expired?'<span class="badge badge-r">expired</span>':x.remaining+'s')+'</td><td><button class="btn btn-s" onclick="reserveLease(\''+esc(x.mac)+'\',\''+esc(x.ip)+'\',\''+esc(x.hostname)+'\')">Reserve</button></td></tr>'}).join('');
+var log=await api('/api/dhcp/log?n=20');$('dhcp-log').innerHTML=(log.entries||[]).map(function(x){return'<tr><td>'+ft(x.ts)+'</td><td><span class="badge badge-b">'+esc(x.type)+'</span></td><td><code>'+esc(x.mac)+'</code></td><td>'+esc(x.hostname)+'</td></tr>'}).join('');loadInterfaces();loadReservations();loadDHCPFrames()}catch(e){}}
+async function toggleDHCP(){var on=$('dhcp-status').textContent==='Running';if(on){try{await api('/api/dhcp/stop',{method:'POST'});toast('Stopped');loadDHCP()}catch(e){toast(e.message)}}else{
+var cfg={pool_start:$('dh-start').value,pool_end:$('dh-end').value,subnet_mask:$('dh-mask').value,gateway:$('dh-gw').value,dns:$('dh-dns').value,domain:$('dh-dom').value,lease_time:+$('dh-lease').value,server_ip:$('dh-sip').value};
+try{var r=await api('/api/dhcp/start',{method:'POST',body:JSON.stringify(cfg)});if(r.started){toast('DHCP Started')}else{toast('DHCP failed to start')}loadDHCP()}catch(e){toast(e.message)}}}
+async function saveDHCPConfig(){var cfg={pool_start:$('dh-start').value,pool_end:$('dh-end').value,subnet_mask:$('dh-mask').value,gateway:$('dh-gw').value,dns:$('dh-dns').value,domain:$('dh-dom').value,lease_time:+$('dh-lease').value,server_ip:$('dh-sip').value};
+try{await api('/api/dhcp/config',{method:'POST',body:JSON.stringify(cfg)});toast('Config saved')}catch(e){toast(e.message)}}
+async function refreshDHCPData(){try{var s=await api('/api/dhcp/status');$('dhcp-status').textContent=s.running?'Running':'Stopped';
+$('dhcp-status').className='badge '+(s.running?'badge-g':'badge-r');$('dhcp-toggle').textContent=s.running?'Stop DHCP':'Start DHCP';
+$('dhcp-cards').innerHTML='<div class="crd"><div class="stat">'+(s.total_ips||0)+'</div><div class="label">Pool</div></div>'+
+'<div class="crd"><div class="stat">'+(s.leased||0)+'</div><div class="label">Leased</div></div>'+
+'<div class="crd"><div class="stat">'+(s.available||0)+'</div><div class="label">Available</div></div>'+
+'<div class="crd"><div class="stat">'+(s.reserved||0)+'</div><div class="label">Reserved</div></div>';
+var l=await api('/api/dhcp/leases');$('dhcp-leases').innerHTML=(l.leases||[]).map(function(x){return'<tr><td>'+esc(x.ip)+'</td><td><code>'+esc(x.mac)+'</code></td><td>'+esc(x.hostname)+'</td><td>'+(x.expired?'<span class="badge badge-r">expired</span>':x.remaining+'s')+'</td><td><button class="btn btn-s" onclick="reserveLease(\''+esc(x.mac)+'\',\''+esc(x.ip)+'\',\''+esc(x.hostname)+'\')">Reserve</button></td></tr>'}).join('');
+var log=await api('/api/dhcp/log?n=20');$('dhcp-log').innerHTML=(log.entries||[]).map(function(x){return'<tr><td>'+ft(x.ts)+'</td><td><span class="badge badge-b">'+esc(x.type)+'</span></td><td><code>'+esc(x.mac)+'</code></td><td>'+esc(x.hostname)+'</td></tr>'}).join('');loadReservations();loadDHCPFrames()}catch(e){}}
+async function clearDHCPLog(){try{await api('/api/dhcp/log',{method:'DELETE'});toast('Log cleared');refreshDHCPData()}catch(e){toast(e.message)}}
+async function loadInterfaces(){try{var d=await api('/api/dhcp/interfaces');var sel=$('dh-iface');sel.innerHTML=(d.interfaces||[]).map(function(i){return'<option value="'+esc(i.name)+'">'+esc(i.name)+'</option>'}).join('');updateTestCmd()}catch(e){}}
+function updateTestCmd(){var iface=$('dh-iface').value||'eth0';$('dh-test-cmd').textContent='sudo nmap --script broadcast-dhcp-discover -e '+iface}
+function copyTestCmd(){navigator.clipboard.writeText($('dh-test-cmd').textContent);toast('Copied!')}
+async function loadReservations(){try{var d=await api('/api/dhcp/reservations');var res=d.reservations||[];$('dhcp-res-count').textContent=res.length;
+$('dhcp-reservations').innerHTML=res.map(function(r){return'<tr><td><code>'+esc(r.mac)+'</code></td><td>'+esc(r.ip)+'</td><td>'+esc(r.hostname)+'</td><td><button class="btn btn-s" onclick="delReservation(\''+esc(r.mac)+'\')">x</button></td></tr>'}).join('')}catch(e){}}
+async function addReservation(){var mac=$('dh-res-mac').value.trim(),ip=$('dh-res-ip').value.trim(),host=$('dh-res-host').value.trim();
+if(!mac||!ip)return toast('MAC and IP required');
+try{await api('/api/dhcp/reservations',{method:'POST',body:JSON.stringify({mac:mac,ip:ip,hostname:host})});toast('Reservation added');
+$('dh-res-mac').value='';$('dh-res-ip').value='';$('dh-res-host').value='';loadReservations()}catch(e){toast(e.message)}}
+async function delReservation(mac){try{await api('/api/dhcp/reservations/'+encodeURIComponent(mac),{method:'DELETE'});toast('Reservation deleted');loadReservations()}catch(e){toast(e.message)}}
+function reserveLease(mac,ip,hostname){$('dh-res-mac').value=mac;$('dh-res-ip').value=ip;$('dh-res-host').value=hostname||'';addReservation()}
+
+var _dhcpFramesData=[];
+async function loadDHCPFrames(){try{var d=await api('/api/dhcp/frames');var frames=d.frames||[];_dhcpFramesData=frames;
+$('dhcp-frame-count').textContent=frames.length;
+$('dhcp-frames').innerHTML=frames.map(function(f,i){
+var typeLow=(f.summary||'').split(' ')[0].toLowerCase();
+return'<tr data-idx="'+i+'" onclick="showFrameDetail('+i+')">'
++'<td>'+f.id+'</td><td>'+ft(f.ts)+'</td>'
++'<td class="dir-'+(f.direction==='IN'?'in':'out')+'">'+(f.direction==='IN'?'\u2192':'\u2190')+'</td>'
++'<td>'+esc(f.src_ip)+':'+f.src_port+'</td>'
++'<td>'+esc(f.dst_ip)+':'+f.dst_port+'</td>'
++'<td>'+f.length+'</td>'
++'<td class="type-'+typeLow+'">'+esc(f.summary)+'</td></tr>'}).join('');
+$('frame-detail').style.display='none'}catch(e){}}
+
+function showFrameDetail(idx){var f=_dhcpFramesData[idx];if(!f)return;
+document.querySelectorAll('.frame-table tr.selected').forEach(function(r){r.classList.remove('selected')});
+var rows=document.querySelectorAll('.frame-table tbody tr');if(rows[idx])rows[idx].classList.add('selected');
+var dh=f.layers.dhcp,ud=f.layers.udp;
+var html='<details open><summary>UDP — Src: '+ud.src_port+', Dst: '+ud.dst_port+', Len: '+ud.length+'</summary>'
++'<div class="field"><span class="fname">Source Port: </span><span class="fval">'+ud.src_port+'</span></div>'
++'<div class="field"><span class="fname">Destination Port: </span><span class="fval">'+ud.dst_port+'</span></div>'
++'<div class="field"><span class="fname">Length: </span><span class="fval">'+ud.length+'</span></div></details>';
+html+='<details open><summary>DHCP — '+esc(f.summary)+'</summary>'
++'<div class="field"><span class="fname">op: </span><span class="fval">'+dh.op.value+' ('+esc(dh.op.meaning)+')</span></div>'
++'<div class="field"><span class="fname">htype: </span><span class="fval">'+dh.htype.value+' ('+esc(dh.htype.meaning)+')</span></div>'
++'<div class="field"><span class="fname">hlen: </span><span class="fval">'+dh.hlen+'</span></div>'
++'<div class="field"><span class="fname">hops: </span><span class="fval">'+dh.hops+'</span></div>'
++'<div class="field"><span class="fname">xid: </span><span class="fval">'+esc(dh.xid)+'</span></div>'
++'<div class="field"><span class="fname">secs: </span><span class="fval">'+dh.secs+'</span></div>'
++'<div class="field"><span class="fname">flags: </span><span class="fval">'+esc(dh.flags.value)+(dh.flags.broadcast?' (Broadcast)':'')+'</span></div>'
++'<div class="field"><span class="fname">ciaddr: </span><span class="fval">'+esc(dh.ciaddr)+'</span></div>'
++'<div class="field"><span class="fname">yiaddr: </span><span class="fval">'+esc(dh.yiaddr)+'</span></div>'
++'<div class="field"><span class="fname">siaddr: </span><span class="fval">'+esc(dh.siaddr)+'</span></div>'
++'<div class="field"><span class="fname">giaddr: </span><span class="fval">'+esc(dh.giaddr)+'</span></div>'
++'<div class="field"><span class="fname">chaddr: </span><span class="fval">'+esc(dh.chaddr)+'</span></div>'
++(dh.sname?'<div class="field"><span class="fname">sname: </span><span class="fval">'+esc(dh.sname)+'</span></div>':'')
++(dh.file?'<div class="field"><span class="fname">file: </span><span class="fval">'+esc(dh.file)+'</span></div>':'');
+if(dh.options&&dh.options.length){
+html+='<details open><summary>Options ('+dh.options.length+')</summary>';
+dh.options.forEach(function(o){
+html+='<div class="field"><span class="fname">['+o.code+'] '+esc(o.name)+': </span><span class="fval">'+esc(o.value)+'</span></div>'});
+html+='</details>'}
+html+='</details>';
+$('frame-tree').innerHTML=html;
+$('frame-hex').textContent=(f.hex||[]).join('\n');
+$('frame-detail').style.display='flex'}
+
+async function clearDHCPFrames(){try{await api('/api/dhcp/frames',{method:'DELETE'});toast('Frames cleared');loadDHCPFrames()}catch(e){toast(e.message)}}
+
+async function loadRecs(){try{var d=await api('/api/recordings'),r=d.recordings||[];$('rec-empty').style.display=r.length?'none':'block';
+$('rec-list').innerHTML=r.map(function(x){return'<tr><td>'+esc(x.host)+'</td><td>'+esc(x.username)+'</td><td>'+(x.duration||0).toFixed(1)+'s</td><td>'+(x.events||0)+'</td><td>'+fd(x.started)+'</td><td><a href="/api/recordings/'+x.rec_id+'/player" target="_blank">Play</a> <button class="btn btn-s" onclick="delRec(\''+x.rec_id+'\')">x</button></td></tr>'}).join('')}catch(e){}}
+function loadRecordings(){loadRecs()}
+async function delRec(id){try{await api('/api/recordings/'+id,{method:'DELETE'});loadRecs()}catch(e){toast(e.message)}}
+
+var wfActs=[];
+async function loadWFs(){try{var d=await api('/api/workflows');$('wf-list').innerHTML=(d.workflows||[]).map(function(w){return'<tr><td>'+esc(w.name)+'</td><td>'+((w.actions||[]).length)+'</td><td>'+(w.schedule?w.schedule+'s':'Manual')+'</td><td><button class="btn btn-s" onclick="runWf('+w.id+')">Run</button> <button class="btn btn-s" onclick="delWf('+w.id+')">x</button></td></tr>'}).join('');
+var r=await api('/api/workflows/runs?n=20');$('wf-runs').innerHTML=(r.runs||[]).map(function(x){return'<tr><td>'+x.wf_id+'</td><td>'+fd(x.ts)+'</td><td><span class="badge badge-'+(x.success?'g':'r')+'">'+(x.success?'pass':'fail')+'</span></td></tr>'}).join('')}catch(e){}}
+function loadWorkflows(){loadWFs()}
+async function runWf(id){try{var r=await api('/api/workflows/'+id+'/run',{method:'POST'});toast(r.success?'Passed':'Failed');loadWFs()}catch(e){toast(e.message)}}
+async function delWf(id){try{await api('/api/workflows/'+id,{method:'DELETE'});loadWFs()}catch(e){toast(e.message)}}
+function showWfBuilder(){$('wf-builder').style.display='block';wfActs=[]}
+function addWfAction(){var i=wfActs.length;wfActs.push({type:'scan',params:{}});var d=document.createElement('div');d.className='row';
+d.innerHTML='<select onchange="wfActs['+i+'].type=this.value"><option value="scan">Scan</option><option value="check_port">Check Port</option><option value="ssh_command">SSH Cmd</option><option value="record_metric">Metric</option><option value="timeline_event">Event</option><option value="wait">Wait</option><option value="condition">Condition</option></select><input placeholder=\'{"host":"..."}\' style="flex:1" onchange="try{wfActs['+i+'].params=JSON.parse(this.value)}catch(e){}">';$('wf-actions').appendChild(d)}
+async function saveWorkflow(){try{await api('/api/workflows',{method:'POST',body:JSON.stringify({name:$('wf-name').value,actions:wfActs,schedule:+$('wf-sched').value})});
+toast('Saved');$('wf-builder').style.display='none';loadWFs()}catch(e){toast(e.message)}}
+
+async function loadAnns(){try{var d=await api('/api/annotations?target_type='+$('ann-type').value+'&search='+$('ann-search').value);
+$('ann-list').innerHTML=(d.annotations||[]).map(function(a){return'<div class="crd" style="margin-bottom:6px"><div class="row"><span class="badge badge-b">'+esc(a.target_type)+'</span><span>'+esc(a.target_id)+'</span><span style="flex:1"></span><button class="btn btn-s" onclick="delAnn('+a.id+')">x</button></div><p style="margin-top:4px">'+esc(a.text)+'</p>'+((a.tags||[]).length?'<div style="margin-top:4px">'+(a.tags||[]).map(function(t){return'<span class="badge badge-g">'+esc(t)+'</span> '}).join('')+'</div>':'')+'</div>'}).join('')||'<div class="empty">No notes.</div>'}catch(e){}}
+function loadAnnotations(){loadAnns()}
+function showAnnForm(){$('ann-form').style.display=$('ann-form').style.display==='none'?'block':'none'}
+async function saveAnnotation(){try{await api('/api/annotations',{method:'POST',body:JSON.stringify({target_type:$('ann-f-type').value,target_id:$('ann-f-target').value,text:$('ann-f-text').value,tags:$('ann-f-tags').value.split(',').map(function(t){return t.trim()}).filter(Boolean)})});toast('Saved');$('ann-form').style.display='none';loadAnns()}catch(e){toast(e.message)}}
+async function delAnn(id){try{await api('/api/annotations/'+id,{method:'DELETE'});loadAnns()}catch(e){toast(e.message)}}
+function annotateEv(id){showPanel('annotations');$('ann-f-type').value='timeline';$('ann-f-target').value=id;showAnnForm()}
+
+async function askPanel(){var q=$('cp-q').value;if(!q)return;$('cp-response').textContent='Thinking...';
+try{var d=await api('/api/copilot/ask',{method:'POST',body:JSON.stringify({question:q,last_commands:[],last_output:''})});
+$('cp-response').textContent=d.suggestion||'No suggestion'}catch(e){$('cp-response').textContent='Error: '+e.message}}
+function askCopilot(){var q=prompt('#? Ask:');if(!q)return;
+api('/api/copilot/ask',{method:'POST',body:JSON.stringify({question:q,last_commands:[],last_output:''})})
+.then(function(d){$('cp-fq').textContent='#? '+q;$('cp-fa').textContent=d.suggestion;$('cp-float').classList.add('vis');setTimeout(function(){$('cp-float').classList.remove('vis')},8000)}).catch(function(e){toast(e.message)})}
+async function loadCpHist(){try{var d=await api('/api/copilot/history?n=10');
+$('cp-history').innerHTML=(d.history||[]).map(function(h){return'<div class="crd" style="margin-bottom:6px"><div class="label">'+esc(h.host)+' '+h.source+'</div><p style="color:var(--g)">Q: '+esc(h.question)+'</p><p style="margin-top:4px;white-space:pre-wrap">'+esc(h.suggestion)+'</p></div>'}).join('')||'<div class="empty">No history</div>'}catch(e){}}
+async function saveCpConfig(){try{await api('/api/copilot/config',{method:'POST',body:JSON.stringify({endpoint:$('cp-endpoint').value,api_key:$('cp-key').value,model:$('cp-model').value})});toast('Saved')}catch(e){toast(e.message)}}
+
+async function sftpBrowse(){var h=$('sftp-host').value;if(!h)return toast('Enter host');try{var d=await api('/api/sftp/ls',{method:'POST',body:JSON.stringify({host:h,username:$('sftp-user').value,password:$('sftp-pass').value,path:$('sftp-path').value})});
+buildBC($('sftp-path').value);
+$('sftp-list').innerHTML=(d.entries||[]).map(function(e){return'<tr><td>'+(e.is_dir?'&#128193; ':'&#128196; ')+esc(e.name)+'</td><td>'+(e.size||'-')+'</td><td>'+(e.modified?fd(e.modified):'-')+'</td><td>'+(e.is_dir?'<button class="btn btn-s" onclick="sftpNav(\''+esc(e.name)+'\')">Open</button>':'<button class="btn btn-s" onclick="sftpView(\''+esc(e.path)+'\')">View</button> <button class="btn btn-s" onclick="sftpDownload(\''+esc(e.path)+'\')">DL</button> <button class="btn btn-s" onclick="sftpDelete(\''+esc(e.path)+'\')">Del</button>')+'</td></tr>'}).join('')}catch(e){toast(e.message)}}
+function sftpNav(name){$('sftp-path').value=$('sftp-path').value.replace(/\/+$/,'')+'/'+name;sftpBrowse()}
+
+function _sftpBody(extra){return JSON.stringify(Object.assign({host:$('sftp-host').value,username:$('sftp-user').value,password:$('sftp-pass').value},extra))}
+
+async function sftpView(path){
+try{var r=await fetch('/api/sftp/download',{method:'POST',headers:{'Content-Type':'application/json'},body:_sftpBody({path:path})});
+if(!r.ok)throw new Error(await r.text());
+var text=await r.text();var name=path.split('/').pop();
+/* Show editor modal */
+var m=document.getElementById('sftp-editor');if(!m){
+m=document.createElement('div');m.id='sftp-editor';m.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:9999;display:flex;flex-direction:column;padding:16px';
+m.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span id="sftp-ed-name" style="color:var(--accent);font-weight:bold"></span><div><button class="btn btn-s" onclick="sftpSave()">Save</button> <button class="btn btn-s" onclick="document.getElementById(\'sftp-editor\').style.display=\'none\'">Close</button></div></div><textarea id="sftp-ed-content" style="flex:1;width:100%;background:#111;color:#e0e0e0;border:1px solid var(--accent);border-radius:4px;padding:8px;font-family:monospace;font-size:13px;resize:none"></textarea>';
+document.body.appendChild(m)}
+m.style.display='flex';$('sftp-ed-name').textContent=name;$('sftp-ed-content').value=text;
+m.dataset.path=path;
+}catch(e){toast('Error: '+e.message)}}
+
+async function sftpSave(){
+var m=document.getElementById('sftp-editor');if(!m)return;
+var path=m.dataset.path,content=$('sftp-ed-content').value;
+try{/* Upload as text via a special endpoint or use the existing upload with FormData */
+var blob=new Blob([content],{type:'text/plain'});
+var fd=new FormData();fd.append('file',blob,path.split('/').pop());
+var dir=path.substring(0,path.lastIndexOf('/'));
+var url='/api/sftp/upload?host='+encodeURIComponent($('sftp-host').value)+'&username='+encodeURIComponent($('sftp-user').value)+'&password='+encodeURIComponent($('sftp-pass').value)+'&path='+encodeURIComponent(dir);
+var r=await fetch(url,{method:'POST',body:fd});
+if(!r.ok)throw new Error(await r.text());
+toast('Saved');m.style.display='none';sftpBrowse()}catch(e){toast('Save error: '+e.message)}}
+
+async function sftpDownload(path){
+try{var r=await fetch('/api/sftp/download',{method:'POST',headers:{'Content-Type':'application/json'},body:_sftpBody({path:path})});
+if(!r.ok)throw new Error(await r.text());
+var blob=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+a.download=path.split('/').pop();a.click();URL.revokeObjectURL(a.href);toast('Downloaded')}catch(e){toast('Error: '+e.message)}}
+
+async function sftpDelete(path){
+if(!confirm('Delete '+path+'?'))return;
+try{await api('/api/sftp/delete',{method:'POST',body:_sftpBody({path:path})});toast('Deleted');sftpBrowse()}catch(e){toast('Error: '+e.message)}}
+
+function sftpUp(){var p=$('sftp-path').value.replace(/\/+$/,'');var i=p.lastIndexOf('/');$('sftp-path').value=i>0?p.substring(0,i):'/';sftpBrowse()}
+
+async function sftpUpload(){
+var f=$('sftp-upload-file').files[0];if(!f)return toast('Select a file first');
+var fd=new FormData();fd.append('file',f);
+var dir=$('sftp-path').value;
+var url='/api/sftp/upload?host='+encodeURIComponent($('sftp-host').value)+'&username='+encodeURIComponent($('sftp-user').value)+'&password='+encodeURIComponent($('sftp-pass').value)+'&path='+encodeURIComponent(dir);
+try{var r=await fetch(url,{method:'POST',body:fd});if(!r.ok)throw new Error(await r.text());
+toast('Uploaded');$('sftp-upload-file').value='';sftpBrowse()}catch(e){toast('Upload error: '+e.message)}}
+
+async function vncConnect(){var h=$('vnc-host').value;if(!h)return toast('Enter VNC host');$('vnc-status').textContent='Loading...';
+try{var ticket=await getTicket('vnc');if(ticket){var ws=wsVncConnect(ticket);ws.onopen=function(){$('vnc-status').textContent='Connected'};ws.onerror=function(){$('vnc-status').textContent='Ready'}}
+else{$('vnc-status').textContent='Ready';toast('Connection failed')}}catch(e){$('vnc-status').textContent='Ready';toast(e.message)}}
+
+function setTheme(name){
+  document.documentElement.dataset.theme=name;
+  var sel=$('themeSelect');if(sel)sel.value=name;
+  localStorage.setItem('tl_theme',name);
+  var accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  var mc=$('metaThemeColor');if(mc&&accent)mc.setAttribute('content',accent);
+  toast('Theme: '+name);
+}
+function setStatus(connected){
+  var pill=$('statusPill'),txt=$('statusText');
+  if(txt)txt.textContent=connected?'Connected':'Disconnected';
+  if(pill)pill.classList.toggle('connected',connected);
+}
+
+var COMMANDS=[
+{n:'New Terminal',f:function(){showPanel('sessions');newTermTab()}},
+{n:'Share Terminal',f:function(){CMD.share()}},
+{n:'Reconnect',f:function(){CMD.reconnect()}},
+{n:'Scan',f:function(){showPanel('scans')}},
+{n:'Start Honeypot',f:function(){api('/api/honeypot/start',{method:'POST'});toast('Started')}},
+{n:'Add Probe',f:function(){addProbe()}},
+{n:'Connect SSH',f:function(){showPanel('sessions')}},
+{n:'Topology',f:function(){showPanel('topo')}},
+{n:'Timeline',f:function(){showPanel('timeline')}},
+{n:'Pulse',f:function(){showPanel('pulse')}},
+{n:'SFTP',f:function(){showPanel('sftp')}},
+{n:'Vault',f:function(){showPanel('vault')}},
+{n:'Honeypot',f:function(){showPanel('honeypot')}},
+{n:'DHCP',f:function(){showPanel('dhcp')}},
+{n:'Recordings',f:function(){showPanel('recordings')}},
+{n:'Workflows',f:function(){showPanel('workflows')}},
+{n:'Notes',f:function(){showPanel('annotations')}},
+{n:'Copilot',f:function(){showPanel('copilot')}},
+{n:'Settings',f:function(){showPanel('settings')}},
+{n:'Theme',f:function(){$('themeSelect').focus()}},
+{n:'Start DHCP',f:toggleDHCP},
+{n:'Rotate Cred',f:rotateFromVault},
+{n:'Ask Copilot',f:askCopilot},
+{n:'New Workflow',f:function(){showPanel('workflows');showWfBuilder()}},
+{n:'Add Note',f:function(){showPanel('annotations');showAnnForm()}},
+{n:'FAQ',f:function(){showPanel('faq')}},
+{n:'Mosque Theme',f:function(){setTheme('mosque-gold')}},
+{n:'Zellige Theme',f:function(){setTheme('zellige')}},
+{n:'Andalus Theme',f:function(){setTheme('andalus')}},
+{n:'Alhambra Theme',f:function(){setTheme('alhambra')}},
+{n:'Medina Theme',f:function(){setTheme('medina')}},
+{n:'Dashboard',f:function(){showPanel('dash')}},
+{n:'Open Report',f:openReport}];
+var palSel=0,fCmds=COMMANDS;
+function palOpen(){$('palette').classList.add('vis');$('pal-input').value='';$('pal-input').focus();filterPal()}
+function openPalette(){palOpen()}
+function closePal(){$('palette').classList.remove('vis')}
+function filterPal(){var q=$('pal-input').value.toLowerCase();fCmds=COMMANDS.filter(function(c){return c.n.toLowerCase().includes(q)});palSel=0;renderPal()}
+function renderPal(){$('pal-list').innerHTML=fCmds.map(function(c,i){return'<div class="palette-item'+(i===palSel?' sel':'')+'" onclick="runC('+i+')">'+c.n+'</div>'}).join('')}
+function palKey(e){if(e.key==='ArrowDown'){palSel=Math.min(palSel+1,fCmds.length-1);renderPal();e.preventDefault()}
+else if(e.key==='ArrowUp'){palSel=Math.max(palSel-1,0);renderPal();e.preventDefault()}
+else if(e.key==='Enter'&&fCmds[palSel])runC(palSel);else if(e.key==='Escape')closePal()}
+function runC(i){closePal();fCmds[i].f()}
+document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.shiftKey&&e.key==='P'){e.preventDefault();palOpen()}if(e.key==='Escape')closePal()});
+
+async function doLogin(){try{var d=await api('/api/auth/login',{method:'POST',body:JSON.stringify({password:$('set-pass').value})});
+token=d.token;localStorage.setItem('tl_token',token);toast('Logged in')}catch(e){toast(e.message)}}
+function reconnect(){CMD.reconnect()}
+/* Inject logo */
+(function(){var lw=$('logoWrap');if(lw){lw.innerHTML=LOGO_SVG;lw.style.color='var(--accent,var(--g))'}})();
+loadDash();
+
+/* Phase 6: Quick Connect Omnibar */
+function quickConnect(input){
+  if(!input)return;
+  var m=input.match(/^(?:ssh\s+)?(?:(\w+)@)?([^:\s]+)(?::(\d+))?$/);
+  if(m){var user=m[1]||'root',host=m[2],port=m[3]||'22';
+    $('s-host').value=host;$('s-port').value=port;$('s-user').value=user;
+    showPanel('sessions');sshConnect()}
+  else toast('Format: [ssh] [user@]host[:port]')
+}
+/* Restore theme + inject logo */
+(function(){var saved=localStorage.getItem('tl_theme');if(saved)setTheme(saved)})();
+
+/* Phase 6: Keyboard Shortcuts */
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey&&e.key==='t'){e.preventDefault();newTermTab()}
+  if(e.ctrlKey&&e.key==='w'){e.preventDefault();/* close tab */}
+  if(e.ctrlKey&&e.key==='k'){e.preventDefault();quickConnect(prompt('Quick connect:'))}
+  if(e.altKey&&e.key==='1')showPanel('sessions');
+  if(e.altKey&&e.key==='2')showPanel('sftp');
+  if(e.altKey&&e.key==='3')showPanel('scans');
+  if(e.altKey&&e.key==='4')showPanel('vnc');
+  if(e.altKey&&e.key==='5')showPanel('pulse');
+  if(e.altKey&&e.key==='d')showPanel('dash');
+});
+
+/* Phase 6: PWA Service Worker Registration */
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(function(r){
+    console.log('[PWA] SW registered:',r.scope)
+  }).catch(function(e){console.log('[PWA] SW failed:',e)})
+}
+/* ── Sidebar Navigation ── */
+function toggleSidebar(){var sb=$('sidebar');if(!sb)return;sb.classList.toggle('collapsed');var btn=$('sidebarToggle');if(btn)btn.innerHTML=sb.classList.contains('collapsed')?'&#187;':'&#171;';localStorage.setItem('tl_sidebar_collapsed',sb.classList.contains('collapsed')?'1':'0')}
+function toggleGroup(header){var group=header.parentElement;group.classList.toggle('closed');var state={};document.querySelectorAll('.nav-group').forEach(function(g){state[g.dataset.group]=g.classList.contains('closed')?'1':'0'});localStorage.setItem('tl_nav_groups',JSON.stringify(state))}
+function toggleMobileSidebar(){var sb=$('sidebar'),ov=$('sidebarOverlay');if(!sb)return;var isOpen=sb.classList.contains('mobile-open');sb.classList.toggle('mobile-open',!isOpen);if(ov)ov.classList.toggle('vis',!isOpen)}
+function toggleMore(){var ms=$('moreSection'),mt=$('moreToggle');if(!ms)return;ms.classList.toggle('hidden');if(mt)mt.classList.toggle('closed');localStorage.setItem('tl_nav_more',ms.classList.contains('hidden')?'1':'0')}
+(function restoreSidebarState(){var collapsed=localStorage.getItem('tl_sidebar_collapsed');if(collapsed==='1'){var sb=$('sidebar');if(sb)sb.classList.add('collapsed');var btn=$('sidebarToggle');if(btn)btn.innerHTML='&#187;'}var gs=localStorage.getItem('tl_nav_groups');if(gs){try{var state=JSON.parse(gs);Object.keys(state).forEach(function(k){if(state[k]==='1'){var g=document.querySelector('.nav-group[data-group="'+k+'"]');if(g)g.classList.add('closed')}})}catch(e){}}else{['network','security','tools'].forEach(function(k){var g=document.querySelector('.nav-group[data-group="'+k+'"]');if(g)g.classList.add('closed')})}var nm=localStorage.getItem('tl_nav_more');if(nm===null||nm==='1'){var ms=$('moreSection'),mt=$('moreToggle');if(ms)ms.classList.add('hidden');if(mt)mt.classList.add('closed')}})();
+</script></body></html>
+

@@ -1,0 +1,23 @@
+{
+  "name": "TermLite",
+  "short_name": "TermLite",
+  "description": "Self-hosted browser-based remote access hub with diagnostics",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#22c55e",
+  "orientation": "any",
+  "categories": ["utilities", "developer"],
+  "icons": [
+    { "src": "/icon-72.png", "sizes": "72x72", "type": "image/png" },
+    { "src": "/icon-96.png", "sizes": "96x96", "type": "image/png" },
+    { "src": "/icon-128.png", "sizes": "128x128", "type": "image/png" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Terminal", "url": "/#terminal", "description": "Open SSH terminal" },
+    { "name": "Scanner", "url": "/#scanner", "description": "Network scanner" },
+    { "name": "Pulse", "url": "/#pulse", "description": "Diagnostics dashboard" }
+  ]
+}

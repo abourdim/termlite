@@ -1,0 +1,45 @@
+# ═══════════════════════════════════════════════════════════════════
+# TermLite — Configuration
+# ═══════════════════════════════════════════════════════════════════
+
+[server]
+host = "127.0.0.1"
+port = 8443
+workers = 1
+debug = false
+
+[tls]
+enabled = true
+cert = ""   # Auto-resolved to config_dir/cert.pem if empty
+key = ""    # Auto-resolved to config_dir/key.pem if empty
+
+[database]
+# Auto-resolved to data_dir/termlite.db if empty
+path = ""
+
+[auth]
+session_timeout_minutes = 60
+max_failed_attempts = 5
+lockout_minutes = 15
+
+[pulse]
+enabled = true
+latency_interval_seconds = 5
+metric_retention_days = 7
+aggregated_retention_days = 90
+
+[netprobe]
+enabled = true
+max_concurrent_scans = 200
+default_timeout_ms = 3000
+max_subnet_size = 16   # /16 = 65k hosts max
+
+[logging]
+level = "INFO"          # DEBUG, INFO, WARNING, ERROR
+max_file_size_mb = 10
+max_files = 5
+
+[ui]
+theme = "terminal"
+language = "en"
+auto_open_browser = true

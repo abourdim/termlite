@@ -1,0 +1,8 @@
+
+  ╔╦╗┌─┐┬─┐┌┬┐╦  ┬┌┬┐┌─┐
+   ║ ├┤ ├┬┘││││  │ │ ├┤
+   ╩ └─┘┴└─┴ ┴╩═╝┴ ┴ └─┘
+
+  Self-hosted remote access hub
+  https://github.com/youruser/termlite
+

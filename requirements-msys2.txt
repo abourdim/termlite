@@ -1,0 +1,20 @@
+# TermLite — MSYS2/UCRT64 Dependencies
+# Uses uvicorn without [standard] to skip watchfiles/httptools
+# (which need Rust + are optional hot-reload extras)
+# pydantic-core still needs Rust but is required — installer adds Rust via pacman
+
+# Core
+fastapi>=0.109.0
+uvicorn>=0.27.0
+pydantic>=2.5.0
+python-multipart>=0.0.6
+
+# SSH / SFTP
+asyncssh>=2.14.0
+
+# Security (installed via pacman on MSYS2)
+cryptography>=42.0.0
+
+# Dev / Testing
+pytest>=7.4.0
+httpx>=0.26.0

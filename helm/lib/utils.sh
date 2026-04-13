@@ -5,7 +5,7 @@
 [[ -n "${_UTILS_LOADED:-}" ]] && return 0
 _UTILS_LOADED=1
 
-TERMLITE_VERSION="1.0"
+TERMLITE_VERSION="1.1"
 TERMLITE_CODENAME="Major Release"
 
 # ── Logging ──

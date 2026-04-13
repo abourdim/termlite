@@ -554,7 +554,7 @@ class TestFeaturesRouter:
 class TestV5App:
     def test_version(self):
         from backend.main import app
-        assert app.version == "1.0"
+        assert app.version == "1.1"
 
     def test_route_count(self):
         from backend.main import app

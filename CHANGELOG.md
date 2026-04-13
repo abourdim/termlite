@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.1 — 2026-04-13 — macOS Support
+
+### macOS / Darwin Compatibility
+- **macOS platform detection** — `detect_platform()` now recognizes `darwin*` OSTYPE
+- **Homebrew installer** — `install_system_packages()` installs Python, OpenSSL, curl via `brew`
+- **macOS directory paths** — config/data/logs use `~/.config`, cache uses `~/Library/Caches`
+- **Keychain support** — detects macOS `security` command for OS keyring
+- **Browser opening** — uses `open` command on macOS
+
+### Bug Fixes
+- **Fixed `grep -P` on macOS** — replaced all Perl regex (`grep -P`) with POSIX-compatible `grep -E` and `sed`; BSD grep lacks `-P`, causing silent failures in `find_python()`, config parsing, and version detection
+- **Fixed "Python not found"** — root cause was `grep -P` failing silently in `find_python()`, leaving `TERMLITE_PYTHON` unset
+
 ## v1.0 — 2026-02-25 — Major Release
 
 ### DHCP Server Overhaul

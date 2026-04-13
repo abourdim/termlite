@@ -51,7 +51,7 @@ def save_conf(cfg: dict) -> bool:
 
 
 def print_header():
-    print(f"\n{GREEN}{BOLD}  TermLite v1.0 — DHCP Config{RESET}")
+    print(f"\n{GREEN}{BOLD}  TermLite v1.1 — DHCP Config{RESET}")
     print(f"  {DIM}{CONF_FILE}{RESET}\n")
 
 

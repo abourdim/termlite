@@ -90,7 +90,7 @@ class TestHTTPEndpoints(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         data = r.json()
         self.assertEqual(data["status"], "ok")
-        self.assertEqual(data["version"], "1.0")
+        self.assertEqual(data["version"], "1.1")
 
     def test_sessions_empty(self):
         r = self._get("/api/sessions/")

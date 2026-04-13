@@ -1,8 +1,8 @@
-# TermLite v1.0
+# TermLite v1.1
 
 Self-hosted browser-based remote access hub. SSH terminal, SFTP file browser, VNC viewer, network scanner, encrypted credential vault, AI copilot, DHCP server, session recording, workflow automation, chaos testing, correlation engine, and more — all from one interface.
 
-## What's New in v1.0
+## What's New in v1.1
 
 - **Circuit Breakers** — Resilient connections with automatic state management (closed → open → half-open)
 - **Network Tools** — Ping graphs, traceroute maps, MTU discovery, bandwidth estimation, Wake-on-LAN
@@ -35,7 +35,7 @@ open http://localhost:8443
 
 ## Features
 
-### Core (v1.0)
+### Core (v1.1)
 - **SSH Terminal** — xterm.js in-browser with multi-tab support, ticket-based auth
 - **SFTP Browser** — Remote file management with breadcrumb navigation
 - **VNC Viewer** — noVNC graphical remote desktop

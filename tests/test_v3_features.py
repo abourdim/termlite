@@ -178,7 +178,7 @@ class TestHTTPv3(unittest.TestCase):
     def test_health_v3(self):
         r = self._get("/health")
         d = r.json()
-        self.assertEqual(d["version"], "1.0")
+        self.assertEqual(d["version"], "1.1")
         self.assertIn("held_sessions", d)
         self.assertIn("active_shares", d)
 

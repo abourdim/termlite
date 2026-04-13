@@ -1,4 +1,4 @@
-"""TermLite v1.0"""
+"""TermLite v1.1"""
 import asyncio, time, logging
 from pathlib import Path
 from contextlib import asynccontextmanager
@@ -16,7 +16,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logging.getLogger("termlite").info("TermLite v1.0 starting")
+    logging.getLogger("termlite").info("TermLite v1.1 starting")
     from backend.pulse.probes import start_all_probes
     start_all_probes()
     async def _cleanup():
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
     from backend.pulse.probes import stop_all_probes
     stop_all_probes()
 
-app = FastAPI(title="TermLite", version="1.0", lifespan=lifespan)
+app = FastAPI(title="TermLite", version="1.1", lifespan=lifespan)
 
 @app.exception_handler(TermLiteError)
 async def termlite_error_handler(request: Request, exc: TermLiteError):
@@ -50,7 +50,7 @@ if FRONTEND.exists():
 @app.get("/")
 async def index():
     f = FRONTEND / "index.html"
-    return FileResponse(str(f)) if f.exists() else {"msg": "TermLite v1.0"}
+    return FileResponse(str(f)) if f.exists() else {"msg": "TermLite v1.1"}
 
 @app.get("/manifest.json")
 async def manifest():
@@ -85,6 +85,6 @@ async def timeline_compat(n: int = 50, severity: str = ""):
 async def health():
     from backend.reconnect import list_held
     from backend.sharing import _shares
-    return {"status": "ok", "version": "1.0", "uptime": round(time.time() - _start, 1),
+    return {"status": "ok", "version": "1.1", "uptime": round(time.time() - _start, 1),
             "held_sessions": len(list_held()),
             "active_shares": len([s for s in _shares.values() if not s.expired])}

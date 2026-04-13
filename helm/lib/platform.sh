@@ -8,6 +8,7 @@
 _PLATFORM_LOADED=1
 
 PLATFORM_LINUX="linux"
+PLATFORM_MACOS="macos"
 PLATFORM_MSYS2="msys2_ucrt64"
 PLATFORM_GITBASH="gitbash"
 PLATFORM_UNKNOWN="unknown"
@@ -15,6 +16,8 @@ PLATFORM_UNKNOWN="unknown"
 detect_platform() {
     if [[ "$OSTYPE" == "linux-gnu"* ]]; then
         TERMLITE_PLATFORM="$PLATFORM_LINUX"
+    elif [[ "$OSTYPE" == "darwin"* ]]; then
+        TERMLITE_PLATFORM="$PLATFORM_MACOS"
     elif [[ -n "$MSYSTEM" && "$MSYSTEM" == "UCRT64" ]]; then
         TERMLITE_PLATFORM="$PLATFORM_MSYS2"
     elif [[ -n "$MSYSTEM" ]]; then
@@ -55,7 +58,7 @@ find_python() {
     for cmd in "${candidates[@]}"; do
         if command -v "$cmd" &>/dev/null; then
             local ver
-            ver=$("$cmd" --version 2>&1 | grep -oP '\d+\.\d+' | head -1)
+            ver=$("$cmd" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+' | head -1)
             local major=${ver%%.*} minor=${ver##*.}
             if [[ "$major" -ge 3 && "$minor" -ge 10 ]]; then
                 TERMLITE_PYTHON="$cmd"
@@ -82,6 +85,12 @@ resolve_dirs() {
             TERMLITE_DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/$base"
             TERMLITE_LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/$base/logs"
             TERMLITE_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/$base"
+            ;;
+        "$PLATFORM_MACOS")
+            TERMLITE_CONFIG_DIR="$HOME/.config/$base"
+            TERMLITE_DATA_DIR="$HOME/.local/share/$base"
+            TERMLITE_LOG_DIR="$HOME/.local/state/$base/logs"
+            TERMLITE_CACHE_DIR="$HOME/Library/Caches/$base"
             ;;
         "$PLATFORM_MSYS2"|"$PLATFORM_GITBASH")
             local ad="${APPDATA:-$HOME/AppData/Roaming}"
@@ -138,6 +147,8 @@ detect_capabilities() {
     KEYRING_AVAILABLE=false
     if [[ "$TERMLITE_PLATFORM" == "$PLATFORM_LINUX" ]]; then
         { command -v secret-tool &>/dev/null || command -v gnome-keyring-daemon &>/dev/null; } && KEYRING_AVAILABLE=true
+    elif [[ "$TERMLITE_PLATFORM" == "$PLATFORM_MACOS" ]]; then
+        command -v security &>/dev/null && KEYRING_AVAILABLE=true
     elif [[ "$TERMLITE_PLATFORM" == "$PLATFORM_MSYS2" || "$TERMLITE_PLATFORM" == "$PLATFORM_GITBASH" ]]; then
         KEYRING_AVAILABLE=true
     fi

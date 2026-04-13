@@ -13,7 +13,7 @@ TERMLITE_DEFAULT_HOST="127.0.0.1"
 get_port() {
     local cfg; cfg=$(config_file_path)
     if [[ -f "$cfg" ]]; then
-        grep -oP 'port\s*=\s*\K\d+' "$cfg" 2>/dev/null || echo "$TERMLITE_DEFAULT_PORT"
+        sed -n 's/.*port[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$cfg" 2>/dev/null || echo "$TERMLITE_DEFAULT_PORT"
     else
         echo "$TERMLITE_DEFAULT_PORT"
     fi
@@ -22,7 +22,7 @@ get_port() {
 get_host() {
     local cfg; cfg=$(config_file_path)
     if [[ -f "$cfg" ]]; then
-        grep -oP 'host\s*=\s*"\K[^"]+' "$cfg" 2>/dev/null || echo "$TERMLITE_DEFAULT_HOST"
+        sed -n 's/.*host[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$cfg" 2>/dev/null || echo "$TERMLITE_DEFAULT_HOST"
     else
         echo "$TERMLITE_DEFAULT_HOST"
     fi
@@ -112,6 +112,9 @@ open_browser() {
             elif command -v sensible-browser &>/dev/null; then
                 sensible-browser "$url" 2>/dev/null &
             fi
+            ;;
+        "$PLATFORM_MACOS")
+            open "$url" 2>/dev/null &
             ;;
         "$PLATFORM_MSYS2"|"$PLATFORM_GITBASH")
             if command -v start &>/dev/null; then

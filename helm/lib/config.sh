@@ -40,13 +40,13 @@ config_validate() {
     # Check required keys
     local required=("host" "port")
     for key in "${required[@]}"; do
-        if ! grep -qP "^\s*${key}\s*=" "$cfg" 2>/dev/null; then
+        if ! grep -qE "^[[:space:]]*${key}[[:space:]]*=" "$cfg" 2>/dev/null; then
             msg_err "  Missing key: $key"
             (( errors++ ))
         fi
     done
     # Port range
-    local port; port=$(grep -oP 'port\s*=\s*\K\d+' "$cfg" 2>/dev/null)
+    local port; port=$(sed -n 's/.*port[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$cfg" 2>/dev/null)
     if [[ -n "$port" && ("$port" -lt 1 || "$port" -gt 65535) ]]; then
         msg_err "  Invalid port: $port"
         (( errors++ ))

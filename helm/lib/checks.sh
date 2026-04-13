@@ -56,7 +56,7 @@ check_quick() {
 
     # Git
     if [[ "$GIT_AVAILABLE" == "true" ]]; then
-        local gv; gv=$(git --version 2>/dev/null | grep -oP '\d+\.\d+\.\d+')
+        local gv; gv=$(git --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
         check_pass "Git" "v${gv}"
     else
         check_warn "Git" "Not found (needed for updates)"
@@ -223,7 +223,7 @@ check_network() {
 
     # Default port
     local port=8443
-    [[ -f "$(config_file_path)" ]] && port=$(grep -oP 'port\s*=\s*\K\d+' "$(config_file_path)" 2>/dev/null || echo 8443)
+    [[ -f "$(config_file_path)" ]] && port=$(sed -n 's/.*port[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$(config_file_path)" 2>/dev/null || echo 8443)
 
     if is_port_available "$port"; then
         check_pass "Port $port" "available"

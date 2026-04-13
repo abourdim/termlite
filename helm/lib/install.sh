@@ -52,6 +52,15 @@ install_system_packages() {
                 msg_ok "Rust already available: $(rustc --version 2>/dev/null | head -1)"
             fi
             ;;
+        "$PLATFORM_MACOS")
+            if command -v brew &>/dev/null; then
+                msg "Installing via Homebrew..."
+                brew install python@3.12 openssl curl 2>/dev/null || true
+            else
+                msg_warn "Homebrew not found. Install from https://brew.sh then re-run."
+                msg_warn "Or install Python from https://python.org"
+            fi
+            ;;
         "$PLATFORM_GITBASH")
             msg_warn "Git Bash: Install Python from python.org"
             msg_warn "Ensure python3 and pip3 are in PATH"
